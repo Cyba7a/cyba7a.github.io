@@ -363,9 +363,9 @@ function ico(n){ return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="
 function ponIco(sel, n){ [].forEach.call(document.querySelectorAll(sel), function(e){ e.innerHTML = ico(n); }); }
 ponIco(".ia","back"); ponIco("#ibell","bell"); ponIco("#ix","x"); ponIco(".i-uc","inbox"); ponIco(".i-f","file"); ponIco(".i-cg","net"); ponIco(".i-us","users"); ponIco(".i-u","user"); ponIco(".i-s","sl"); ponIco(".i-o","out");
 
-var SIC = {"Vida y Ministerio Cristianos":"gem","Reunión Pública":"mic","Acomodadores":"shd","Micrófonos":"mic2","Informes":"clip","Territorios":"mapp","Programa de Predicación":"calb","Programa de Predicación Pública (Carritos)":"dolly","Grupos de servicio":"users","Datos Generales":"id","Preparación para Desastres":"med","Programa de Limpieza":"broom","Tareas de Mantenimiento":"tools","Organigrama":"net"};
+var SIC = {"Vida y Ministerio Cristianos":"gem","Reunión de Fin de Semana":"mic","Acomodadores":"shd","Micrófonos":"mic2","Informes":"clip","Territorios":"mapp","Programa de Predicación":"calb","Programa de Predicación Pública (Carritos)":"dolly","Grupos de servicio":"users","Datos Generales":"id","Preparación para Desastres":"med","Programa de Limpieza":"broom","Tareas de Mantenimiento":"tools","Organigrama":"net"};
 var SECC = {
-  "Reuniones":["Vida y Ministerio Cristianos","Reunión Pública","Acomodadores","Micrófonos"],
+  "Reuniones":["Vida y Ministerio Cristianos","Reunión de Fin de Semana","Acomodadores","Micrófonos"],
   "Servicio":["Informes","Territorios","Programa de Predicación","Programa de Predicación Pública (Carritos)","Grupos de servicio"],
   "Publicadores":["Datos Generales","Preparación para Desastres","Organigrama"],
   "Mantenimiento":["Programa de Limpieza","Tareas de Mantenimiento"]
@@ -687,7 +687,42 @@ function htmlPred(ed){
     }).join("")+'</div></div>';
   }).join("");
 }
-var LECTORES = {"Vida y Ministerio Cristianos":parsearVyM, "Programa de Predicación":parsearPred};
+function lineasPdf(items){
+  var out = [], l = null;
+  items.filter(function(i){ return String(i.s).trim(); }).sort(function(a,b){ return a.y-b.y || a.x-b.x; })
+    .forEach(function(i){ if(!l || i.y-l.y > 3){ l = {y:i.y, it:[]}; out.push(l); } l.it.push(i); });
+  out.forEach(function(l){ l.t = l.it.sort(function(a,b){ return a.x-b.x; }).map(function(i){ return String(i.s).trim(); }).join(" ").replace(/\s+/g," ").replace(/ :/g,":"); });
+  return out;
+}
+/* Fin de semana: una fecha encabeza cada bloque de «Rótulo: nombre» */
+function parsearFds(items){
+  var filas = [], periodo = "", mes, anio;
+  var MESN = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
+  lineasPdf(items).forEach(function(l){
+    var f = /(\d{1,2}) de ([a-z]+) (?:de |del )?(\d{4})/i.exec(l.t);
+    if(f && l.t.indexOf(":")<0){ periodo = l.t; if(mes===undefined){ mes = MESN.indexOf(f[2].toLowerCase().replace("setiembre","septiembre")); anio = +f[3]; } return; }
+    if(!periodo) return;
+    l.t.split(/ (?=(?:Congregación|Canción|Lector):)/).forEach(function(parte){
+      var m = /^([^:]+):\s*(.*)$/.exec(parte); if(!m) return;
+      if(/^(Congregación|Canción)$/.test(m[1]) && filas.length) filas[filas.length-1].detalle = parte;
+      else filas.push({periodo:periodo, fecha:"", resp:m[1], detalle:"", asignado:m[2], editable:true});
+    });
+  });
+  return filas.length ? {ok:true, mes:mes, anio:anio, filas:filas} : {ok:false};
+}
+/* Mantenimiento: usa la hoja «Resumen de tareas del mes» y la frecuencia del calendario */
+function parsearMant(items){
+  var lineas = lineasPdf(items), filas = [], resumen = false;
+  lineas.forEach(function(l){
+    if(/RESUMEN DE TAREAS DEL MES/i.test(l.t)){ resumen = true; return; }
+    var m = /^([A-Z]{2}-?\d{2}) (.+)$/.exec(l.t); if(!resumen || !m) return;
+    var c = items.filter(function(i){ return i.y<l.y && String(i.s).trim().indexOf(m[1])===0; })[0];
+    var fr = c && /\d+ ?(?:mes(?:es)?|año)/.exec(items.filter(function(i){ return Math.abs(i.y-c.y)<7; }).sort(function(a,b){ return a.x-b.x; }).map(function(i){ return i.s; }).join(" ").replace(/\s+/g," "));
+    filas.push({periodo:"Tareas del mes", fecha:"", resp:l.t, detalle:fr ? "Frecuencia: "+fr[0] : "", asignado:"", editable:true});
+  });
+  return filas.length ? {ok:true, filas:filas} : {ok:false};
+}
+var LECTORES = {"Reunión de Fin de Semana":parsearFds, "Tareas de Mantenimiento":parsearMant, "Vida y Ministerio Cristianos":parsearVyM, "Programa de Predicación":parsearPred};
 /* ---------- Cargar el PDF de un programa (se lee en el navegador y se recrea en la app) ---------- */
 function cargarPdfJs(cb){
   if(window.pdfjsLib) return cb();
@@ -724,7 +759,7 @@ $("sarch").addEventListener("click", function(e){
       }).then(function(items){
         if(!items.some(function(i){ return String(i.s).trim(); })) throw new Error("Este PDF es una imagen y no tiene texto. Expórtalo desde el archivo original.");
         var r = lector ? lector(items) : {ok:false}, tabla = columnas(items);
-        abrirEditor({id:b.dataset.imp, filas:r.ok ? r.filas : adivinar(tabla, secActual), tabla:tabla});
+        abrirEditor({mes:r.mes, anio:r.anio, archivo:b.textContent, id:b.dataset.imp, filas:r.ok ? r.filas : adivinar(tabla, secActual), tabla:tabla});
         b.disabled = false; msg("Revisa las filas abajo antes de guardar.");
       }).catch(function(e){ liberar(); msg(e.message); b.disabled = false; });
     }, function(){ b.disabled = false; msg(""); });
@@ -823,6 +858,7 @@ function abrirEditor(o){
   ed = o;
   var mapa = []; try { mapa = JSON.parse(localStorage.getItem("mapa:"+secActual)) || []; } catch(e){}
   var h = '<div class="aviso">';
+  if(o.mes!==undefined && o.archivo.indexOf(NMES[o.mes]+" "+o.anio)<0) h += '<p class="msg">Ojo: las fechas del PDF son de '+NMES[o.mes]+' '+o.anio+', distinto del mes del archivo.</p>';
   if(!o.id) h += '<label>Mes del programa</label><input type="month" id="emes" value="'+o.mesIso+'">';
   if(o.tabla) h += '<b>Columnas del PDF</b><div class="sub">Si las filas no salen bien, indica qué es cada columna y pulsa «Aplicar». Se recordará para la próxima vez.</div>'+
     (o.tabla[0]||[]).map(function(_,i){
@@ -934,17 +970,22 @@ function pintarProg(ed){
   $("sprog").innerHTML = meses.map(function(m){ prog = todo.filter(function(r){ return r.mes===m; }); return htmlMes(ed); }).join("");
   prog = todo;
   var bl = document.querySelectorAll("#sprog .vm-sem, #sprog .uc");
-  $("filtro").innerHTML = '<input type="text" id="busca" placeholder="Buscar nombre o asignación…" aria-label="Buscar">'+(bl.length>1 ? '<div class="tabs"><button class="sec" data-t="-1">Todas</button>'+[].map.call(bl, function(b,i){ var t = b.querySelector(".vm-h, .ph"); return '<button class="sec" data-t="'+i+'">'+esc((t.firstChild||t).textContent.slice(0,22))+'</button>'; }).join("")+'</div>' : "");
+  $("filtro").innerHTML = '<input type="text" id="busca" placeholder="Buscar nombre o asignación…" aria-label="Buscar">'+(bl.length>1 ? '<div class="tabs"><button class="sec" data-t="-1">Todas</button>'+[].map.call(bl, function(b,i){ var t = b.querySelector(".vm-h, .ph"), n = b.dataset.n; return '<button class="sec" data-t="'+i+'">'+esc(n || (t.firstChild||t).textContent.slice(0,22))+'</button>'; }).join("")+'</div>' : "");
 }
 function htmlGen(ed){
-  var grupos = [], idx = {};
-  prog.forEach(function(r){ if(idx[r.periodo]===undefined){ idx[r.periodo] = grupos.length; grupos.push({p:r.periodo, f:[]}); } grupos[idx[r.periodo]].f.push(r); });
-  return grupos.map(function(g){
-    return '<div class="uc"><div class="ph">'+esc(g.p)+'</div>'+g.f.map(function(r){
-      var izq = '<div class="pm">'+(r.fecha ? '<span class="pf">'+esc(r.fecha)+'</span>' : '')+'<b>'+esc(r.resp)+'</b>'+(r.detalle ? '<span class="sub">'+esc(r.detalle)+'</span>' : '')+'</div>';
-      var der = (ed && r.editable) ? '<input type="text" class="asg" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'" value="'+esc(r.asignado)+'" maxlength="80" placeholder="Nombre de la persona">' : '<div class="pa">'+(r.editable ? esc(r.asignado||"—") : "")+'</div>';
-      return '<div class="pr'+(ed ? ' ed' : '')+'">'+izq+der+'</div>';
-    }).join("")+'</div>';
+  var semanas = [], s = null;
+  prog.forEach(function(r){
+    var clave = r.periodo+"|"+r.fecha, resp = r.resp.replace(/\s*:\s*$/,"").toLowerCase();
+    if(!s || clave!==s.clave || resp===s.primero){ s = {clave:clave, primero:resp, f:[], p:r.periodo!=="Programa semanal" ? r.periodo : "", fecha:r.fecha}; semanas.push(s); }
+    s.f.push(r);
+  });
+  return semanas.map(function(g,n){
+    var rot = [g.p, g.fecha].filter(Boolean).join(" · ") || "Semana "+(n+1);
+    return '<div class="vm"><div class="vm-sem" data-n="'+esc(rot.slice(0,30))+'"><div class="vm-h">'+esc(secActual)+'<span>'+esc(g.f[0].mes||"")+'</span></div><div class="vm-b '+(n%2 ? 'vm-m' : 'vm-t')+'">'+esc(rot)+'</div>'+g.f.map(function(r){
+      var resp = r.resp.replace(/\s*:\s*$/,"");
+      var quien = ed && r.editable ? '<input type="text" class="asg" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'" value="'+esc(r.asignado)+'" maxlength="80" aria-label="'+esc(resp)+'" placeholder="Nombre">' : '<b>'+esc(r.asignado || (r.editable ? "—" : ""))+'</b>';
+      return '<div class="vm-f"><div><b>'+esc(resp)+'</b>'+(r.detalle ? '<br><i>'+esc(r.detalle)+'</i>' : '')+'</div><div>'+quien+'</div></div>';
+    }).join("")+'</div></div>';
   }).join("");
 }
 function cargarArch(sec){
