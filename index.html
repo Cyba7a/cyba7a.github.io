@@ -546,7 +546,7 @@ function parsearVyM(items){
     l.txt = l.c.map(function(c){ return c.t; }).join(" ");
   });
   var todo = lines.map(function(l){ return l.txt; }).join(" ");
-  if(!/PROGRAMA PARA LA REUNI[ÓO]N VIDA Y MINISTERIO/i.test(todo)) return {ok:false, error:"Este PDF no parece un programa de Vida y Ministerio Cristianos."};
+  if(!/PROGRAMA PARA LA REUNI[ÓO]N VIDA Y MINISTERIO/i.test(todo) && !(/D[IÍ]A DE REUNI[ÓO]N/i.test(todo) && /Palabras de introd/i.test(todo))) return {ok:false, error:"Este PDF no parece un programa de Vida y Ministerio Cristianos."};
   var mM = /\bMES\s+([A-ZÁÉÍÓÚÑ]+)/.exec(todo), mA = /\bA[ÑN]O\s+(\d{4})/.exec(todo), mD = /REUNI[ÓO]N\s+(LUNES|MARTES|MI[ÉE]RCOLES|JUEVES|VIERNES|S[ÁA]BADO|DOMINGO)/i.exec(todo);
   if(!mM || !mA || mesIdx(mM[1]) < 0) return {ok:false, error:"No se encontró el mes y el año en el encabezado del PDF."};
   var mesH = mesIdx(mM[1]), anioH = Number(mA[1]);
@@ -568,7 +568,7 @@ function parsearVyM(items){
   var BAND = {t:"Tesoros de la Biblia", m:"Seamos mejores maestros", v:"Nuestra Vida Cristiana"};
   lines.forEach(function(l){
     var first = l.c[0] ? l.c[0].t : "";
-    var dm = /(\d{1,2})(?:\s+de\s+([a-záéíóúñ]+))?\s+al\s+(\d{1,2})\s+de\s+([a-záéíóúñ]+)/i.exec(first);
+    var dm = /(\d{1,2})(?:\s+de\s+([a-záéíóúñ]+))?\s+al?\s+(\d{1,2})\s+de\s+([a-záéíóúñ]+)/i.exec(first);
     if(dm && !/minutos/i.test(first) && l.c[0].x < 200){
       var ref = l.c.filter(function(c){ return c.x >= 195; }).map(function(c){ return c.t; }).join(" ");
       semana = {periodo: dm[0] + (ref ? " · " + ref : ""), fecha: fechaReunion(dm)}; band = "t"; hdr = null; n++; return;
@@ -602,6 +602,60 @@ function parsearVyM(items){
   return {ok:true, mes:mesH, anio:anioH, filas:rows};
 }
 
+/* Lector del «Programa de Predicación»: columnas Día, Hora, Conductor, Punto de reunión y Territorios */
+function parsearPred(items){
+  var lines = [], cur = null;
+  items.filter(function(i){ return String(i.s).trim(); }).sort(function(a,b){ return a.y-b.y || a.x-b.x; })
+    .forEach(function(i){ if(!cur || i.y-cur.y > 3){ cur = {y:i.y, it:[]}; lines.push(cur); } cur.it.push(i); });
+  lines.forEach(function(l){
+    l.c = [];
+    l.it.sort(function(a,b){ return a.x-b.x; }).forEach(function(i){
+      var t = String(i.s).trim(), p = l.c[l.c.length-1];
+      if(p && i.x - p.x1 < 6 && !/^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)$/i.test(p.t) && !/^\d{1,2}:\d{2}/.test(t)){ p.t += " " + t; p.x1 = i.x + i.w; } else l.c.push({x:i.x, x1:i.x+i.w, t:t, y:l.y});
+    });
+  });
+  var NOMBRES = [/^D[IÍ]A$/i, /^HORA$/i, /^CONDUCTOR/i, /^PUNTO/i, /^TERRITORIO/i], cols = null, filas = [], dias = [];
+  lines.forEach(function(l){
+    if(!cols){
+      var c = NOMBRES.map(function(re){ return l.c.filter(function(x){ return re.test(x.t); })[0]; });
+      if(c.every(Boolean)) cols = c.map(function(x){ return (x.x+x.x1)/2; });
+      return;
+    }
+    var v = ["","","","",""];
+    l.c.forEach(function(x){
+      var m = (x.x+x.x1)/2, k = 0;
+      cols.forEach(function(p,i){ if(Math.abs(m-p) < Math.abs(m-cols[k])) k = i; });
+      if(k===0) dias.push({t:x.t, y:x.y}); else v[k] = (v[k] ? v[k]+" " : "") + x.t;
+    });
+    if(/^\d{1,2}:\d{2}/.test(v[1])) filas.push({y:l.y, v:v});
+  });
+  if(!cols || !filas.length) return {ok:false, error:"No se pudo leer: el PDF debe tener las columnas Día, Hora, Conductor, Punto de reunión y Territorios."};
+  // Un día puede abarcar varias filas y queda escrito al centro de ellas
+  var i = 0, out = [];
+  dias.forEach(function(d){
+    function dist(n){ var s = 0; for(var k=i; k<i+n; k++) s += filas[k].y; return Math.abs(s/n - d.y); }
+    if(i >= filas.length) return;
+    var n = 1; while(i+n < filas.length && dist(n+1) < dist(n)) n++;
+    for(var k=i; k<i+n; k++) out.push({periodo:"Programa semanal", fecha:"", resp:d.t, detalle:filas[k].v[1]+" | "+filas[k].v[3]+" | "+filas[k].v[4], asignado:filas[k].v[2], editable:true});
+    i += n;
+  });
+  if(out.length !== filas.length) return {ok:false, error:"No se pudo relacionar cada horario con su día."};
+  return {ok:true, filas:out};
+}
+function htmlPred(ed){
+  var meses = {}, orden = [];
+  prog.forEach(function(r){ var m = r.mes || ""; if(!meses[m]){ meses[m] = []; orden.push(m); } meses[m].push(r); });
+  return orden.map(function(m){
+    var dia = "", n = 0;
+    return '<div class="vm"><div class="vm-sem"><div class="vm-h">Programa de predicación<span>'+esc(m)+'</span></div>'+meses[m].map(function(r){
+      var d = r.detalle.split(" | "), h = "";
+      if(r.resp !== dia){ dia = r.resp; n++; h = '<div class="vm-b '+(n%2 ? 'vm-t' : 'vm-m')+'">'+esc(dia)+'</div>'; }
+      var quien = ed && r.editable ? '<input type="text" class="asg" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'" value="'+esc(r.asignado)+'" maxlength="80" aria-label="Conductor" placeholder="Conductor">' : '<b>'+esc(r.asignado||"—")+'</b>';
+      return h+'<div class="vm-f"><div><b>'+esc(d[0])+'</b> · '+esc(d[1]||"")+'<br><i>Territorio: '+esc(d[2]||"—")+'</i></div><div><i>Conductor:</i> '+quien+'</div></div>';
+    }).join("")+'</div></div>';
+  }).join("");
+}
+var LECTORES = {"Vida y Ministerio Cristianos":parsearVyM, "Programa de Predicación":parsearPred};
 /* ---------- Cargar el PDF de un programa (se lee en el navegador y se recrea en la app) ---------- */
 function cargarPdfJs(cb){
   if(window.pdfjsLib) return cb();
@@ -627,7 +681,8 @@ function leerPdf(u8){
 $("sarch").addEventListener("click", function(e){
   var b = e.target.closest("button[data-imp]"); if(!b) return;
   var msg = function(t){ var m = $("impmsg"); if(m){ m.textContent = t; m.classList.remove("hide"); } };
-  if(secActual !== "Vida y Ministerio Cristianos"){ msg("Por ahora solo se puede cargar el programa de Vida y Ministerio Cristianos."); return; }
+  var lector = LECTORES[secActual];
+  if(!lector){ msg("Esta sección todavía no se puede cargar desde PDF."); return; }
   if(b.dataset.rep && !b.dataset.ok){ b.dataset.ok = "1"; b.textContent = "Tocar de nuevo para reemplazar"; msg("Se reemplazará el programa de ese mes y se perderán los nombres que hayas cambiado en la app."); return; }
   b.disabled = true; msg("Leyendo el programa…");
   cargarPdfJs(function(err){
@@ -637,7 +692,8 @@ $("sarch").addEventListener("click", function(e){
       for(var i=0; i<bin.length; i++) u8[i] = bin.charCodeAt(i);
       return leerPdf(u8);
     }).then(function(items){
-      var r = parsearVyM(items); if(!r.ok) throw new Error(r.error); return r;
+      if(!items.some(function(i){ return String(i.s).trim(); })) throw new Error("Este PDF es una imagen y no tiene texto. Guárdalo como PDF directamente desde el archivo original (Excel, Word u Hojas de cálculo), sin fotos, capturas ni convertidores.");
+      var r = lector(items); if(!r.ok) throw new Error(r.error); return r;
     }).then(function(r){
       return api({accion:"importarProg", seccion:secActual, id:b.dataset.imp, mes:r.mes, anio:r.anio, filas:r.filas});
     }).then(function(j){
@@ -697,6 +753,7 @@ function htmlVyM(ed){
 function pintarProg(ed){
   if(!prog.length){ $("sprog").innerHTML = '<div class="vac">'+ico("inbox")+' Aún no hay un programa cargado en esta sección</div>'; return; }
   if(secActual === "Vida y Ministerio Cristianos"){ $("sprog").innerHTML = htmlVyM(ed); return; }
+  if(secActual === "Programa de Predicación"){ $("sprog").innerHTML = htmlPred(ed); return; }
   var grupos = [], idx = {};
   prog.forEach(function(r){ if(idx[r.periodo]===undefined){ idx[r.periodo] = grupos.length; grupos.push({p:r.periodo, f:[]}); } grupos[idx[r.periodo]].f.push(r); });
   $("sprog").innerHTML = grupos.map(function(g){
