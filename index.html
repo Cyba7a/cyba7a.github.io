@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anon</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14110d">
 <style>
 :root{--bg:#0a0f1d;--card:#0f1628;--bd:#26324d;--tx:#eaf0ff;--mu:#8e9bb9;--ac:#2f6bff;--ac2:#1d57e6;--on:#fff;--ic:#5b92ff;--er:#ff6b6b;--ok:#3ddc97;--fld:rgba(255,255,255,.05)}
 body.oro{--bg:#14110d;--card:#221c12;--bd:#4d4126;--tx:#f6ecd4;--mu:#bba979;--ac:#e3ae3c;--ac2:#c48b1e;--on:#1b1409;--ic:#e3ae3c}
@@ -122,6 +125,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .vm-b{padding:7px 12px;font-weight:800;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;border-left:4px solid}
 .vm-t{background:#f0fdfa;color:#0f766e}.vm-m{background:#fffbeb;color:#b45309}.vm-v{background:#fff1f2;color:#9f1239}
 .vm input.asg{display:block;width:100%;padding:7px;margin:2px 0;background:#fff;color:#0f172a;border:1px solid #94a3b8;font-size:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.tabs button{flex:none;padding:8px 12px;font-size:.8rem}
+button,.btnlnk{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+button:not(:disabled):active,.btnlnk:active{transform:scale(.95);filter:brightness(1.25);box-shadow:0 0 0 3px rgba(91,146,255,.35)}
+body.oro button:not(:disabled):active{box-shadow:0 0 0 3px rgba(227,174,60,.4)}
+@media (prefers-reduced-motion:reduce){button,.btnlnk{transition:none}button:not(:disabled):active,.btnlnk:active{transform:none}}
 </style>
 </head>
 <body class="oro">
@@ -164,8 +172,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="mailerr" class="msg hide" style="font-weight:400;font-size:.85rem">Escribe un correo Gmail válido.</div>
 <div id="consent" class="consent hide">
 <h2>Consentimiento para el tratamiento de datos personales</h2>
-<p>Los datos personales ingresados serán recopilados y almacenados por la Congregación <b id="cn1"></b> de los Testigos de Jehová, con la finalidad de llevar un registro de sus miembros, coordinar su participación en el programa de educación bíblica gratuita, brindar soporte espiritual y ponerse en contacto con usted cuando se requiera.</p>
-<p>Sus datos se conservarán mientras mantenga su vínculo con la congregación o hasta que solicite su cancelación. Usted puede acceder, rectificar, cancelar u oponerse al tratamiento de sus datos, o revocar este consentimiento en cualquier momento, llamando al <b id="tel1"></b>.</p>
+<p id="ctexto"></p>
 <p>Si está de acuerdo con brindar su consentimiento expreso, marque «Sí, acepto»; de lo contrario, marque «No acepto».</p>
 <div class="op"><label><input type="radio" name="ok" value="si"> Sí, acepto</label><label><input type="radio" name="ok" value="no"> No acepto</label></div>
 </div>
@@ -209,12 +216,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <button class="ib back" aria-label="Volver"><span class="ia"></span></button>
 <h1 id="stit"></h1><p class="sub" id="sacc"></p>
 <div id="sedit" class="hide">
+<button id="bman" class="sec" style="width:100%;margin-top:12px">Escribir programa</button>
 <button id="bedit" class="pri" style="width:100%;margin-top:12px">Editar Programa</button>
 <div id="edbar" class="hide"><div class="aviso">Solo puedes cambiar los nombres de las personas asignadas.</div>
 <div class="fila"><button id="bgua" class="pri">Guardar cambios</button><button id="bcan" class="sec">Cancelar</button></div></div>
 </div>
 <div id="edmsg" class="aviso hide"></div>
+<div id="edt"></div>
 <div id="sarch"></div>
+<div id="filtro" style="margin-top:12px"></div>
 <div id="sprog" style="margin-top:12px"></div>
 <div id="scom" class="hide">
 <button id="bcom" class="pri" style="margin-top:12px;width:100%">Comentarios</button>
@@ -229,6 +239,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="cerr" class="msg hide"></div>
 </div>
 
+<div id="ajustes" class="hide">
+<button class="ib bk2" id="vaj" aria-label="Volver"><span class="ia"></span></button>
+<h1>Sonido y vibración</h1>
+<p class="sub">Se guarda solo en este teléfono.</p>
+<button id="asis" class="sec" style="width:100%;margin-top:12px"></button>
+<p class="sub">Con el tono del teléfono activado, el sonido y la vibración se cambian en los ajustes de notificaciones del dispositivo.</p>
+<label for="ason">Sonido de la app</label><select id="ason"><option value="campana">Campana</option><option value="doble">Doble tono</option><option value="suave">Suave</option><option value="propio">Mi propio audio</option><option value="no">Sin sonido</option></select>
+<label for="aaud">Mi audio (máximo 500 KB)</label><input type="file" id="aaud" accept="audio/*">
+<label for="avib">Vibración</label><select id="avib"><option value="corta">Corta</option><option value="larga">Larga</option><option value="doble">Doble</option><option value="no">Sin vibración</option></select>
+<button id="aprob" class="pri" style="width:100%;margin-top:14px">Probar</button>
+<div id="amsg" class="aviso hide"></div>
+</div>
+
 <div id="notif" class="hide">
 <button class="ib back" aria-label="Volver"><span class="ia"></span></button>
 <h1>Notificaciones</h1>
@@ -238,7 +261,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="acuerdo" class="hide">
 <h1 id="actit"></h1>
 <div id="actex" class="actex"></div>
-<div id="acno" class="aviso hide"><b>Si no aceptas, tu cuenta pasará a Publicador con acceso de solo lectura y la congregación deberá designar a otro Coordinador. ¿Confirmas?</b>
+<div id="acno" class="aviso hide"><b>Si no aceptas, se restringirán todos tus accesos y la congregación deberá designar a otro Coordinador. ¿Confirmas?</b>
 <div class="fila"><button id="acnok" class="danger">Confirmar: no acepto</button><button id="acvol" class="sec">Volver</button></div></div>
 <div id="acerr" class="msg hide"></div>
 <div id="acbtn" class="btns"><button id="acsi" class="pri">Sí, acepto</button><button id="acnn" class="sec">No acepto</button></div>
@@ -296,6 +319,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="dh"><span class="av l" id="davatar"></span><div><b id="dn"></b><span class="sub" id="dr"></span></div><button id="dx" class="ib" aria-label="Cerrar menú"><span id="ix"></span></button></div>
 <button id="dperfil" class="dit"><span class="i-u"></span> Ver Perfil</button>
 <button id="dpanel" class="dit hide"><span class="i-s"></span> Panel de Administrador</button>
+<button id="daj" class="dit">Sonido y vibración</button>
 <button id="dsal" class="dit"><span class="i-o"></span> Cerrar sesión</button>
 </aside>
 
@@ -303,6 +327,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <script>
 if(typeof CONFIG==="undefined"){ var CONFIG = {congregacion:"",telAdmin:"",apiUrl:"",clientId:""}; }
 var $ = function(i){return document.getElementById(i)};
+document.addEventListener("touchstart", function(){}, {passive:true}); // activa :active en iPhone
 var P = {
  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/>',
  gem:'<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
@@ -357,14 +382,13 @@ function leerSes(){ try{ return localStorage.getItem(CLAVE_SES)||""; }catch(e){ 
 var nombreCong = CONFIG.congregacion;
 function setNombre(n){
   nombreCong = n;
-  $("cn1").textContent = n; $("cgadm").textContent = n;
+  $("cgadm").textContent = n;
   $("cgn").textContent = "Congregación " + n;
 }
 setNombre(CONFIG.congregacion);
 $("cn0").textContent = CONFIG.appNombre || CONFIG.congregacion;
 $("lema").textContent = CONFIG.lema || "";
 document.title = CONFIG.appNombre || CONFIG.congregacion;
-$("tel1").textContent = CONFIG.telAdmin;
 function aviso(t){ $("aviso").textContent = t; $("aviso").classList.remove("hide"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 function opts(a, sel, ph){ return (ph ? '<option value="">Elige…</option>' : '') + a.map(function(x){ return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>'; }).join(""); }
@@ -373,13 +397,20 @@ function nombreCorto(p){ return (p.nombres||"").split(" ")[0]+" "+(p.apellidos||
 function pintarAv(el, foto, ini){ el.style.backgroundImage = foto ? 'url("'+foto+'")' : ""; el.textContent = foto ? "" : ini; }
 function resumen(rol, vis, acc, adm){ return [rol||adm, String(vis||"").split(":")[0], acc].filter(Boolean).join(" • "); }
 
-function ver(id){
-  ["home","form","fin","app","admin","seccion","notif","perfil","nombre","codigo","crear","acuerdo"].forEach(function(i){ $(i).classList.toggle("hide", i!==id); });
+function ver(id, atras){
+  if(id!=="seccion") salirEdicion();
+  if(!atras) history[["home","app","acuerdo"].indexOf(id)>=0 || (history.state||{}).v===id ? "replaceState" : "pushState"]({v:id}, "");
+  ["home","form","fin","app","admin","seccion","notif","perfil","nombre","codigo","crear","acuerdo","ajustes"].forEach(function(i){ $(i).classList.toggle("hide", i!==id); });
   document.body.classList.toggle("oro", id==="home" || id==="form" || id==="fin" || id==="codigo");
   menu(false); window.scrollTo(0,0);
 }
 function menu(abrir){ $("drw").classList.toggle("open", abrir); $("ovl").classList.toggle("hide", !abrir); }
-function salirSesion(){ guardarSes(""); tok=""; perfil=null; datos=null; fotos={}; $("aviso").classList.add("hide"); ver("home"); }
+window.addEventListener("popstate", function(e){
+  var v = (e.state||{}).v || "home";
+  if(tok && perfil){ if(["home","form","fin","codigo","acuerdo"].indexOf(v)>=0) v="app"; } else if(["home","form","codigo"].indexOf(v)<0) v="home";
+  ver(v, true);
+});
+function salirSesion(){ salirEdicion(); guardarSes(""); tok=""; perfil=null; datos=null; fotos={}; $("aviso").classList.add("hide"); ver("home"); }
 
 function pedirGoogle(cb){
   if(!CONFIG.clientId || !CONFIG.apiUrl){ aviso("Falta configurar apiUrl y clientId en config.js."); return; }
@@ -397,7 +428,7 @@ var LECTURAS = {sesion:1, archivos:1, programa:1, listar:1, perfil:1, foto:1, no
 function api(d, reint){
   d.token = tok;
   return fetch(CONFIG.apiUrl, {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(d)})
-    .then(function(r){ return r.text(); })
+    .then(function(r){ return r.text(); }, function(){ throw new Error("Sin conexión. Revisa tu internet."); })
     .then(function(t){
       var j;
       try { j = JSON.parse(t); }
@@ -419,6 +450,7 @@ function entrar(){
       if(j.estado==="Aprobado"){ if(j.congregacion) setNombre(j.congregacion); return j.acuerdo ? mostrarAcuerdo(j.acuerdo) : mostrarApp(j.perfil); }
       if(j.estado==="Pendiente") aviso("Tu solicitud está pendiente de aprobación.");
       else if(j.estado==="Denegado") aviso("Tu solicitud fue denegada."+(j.motivo ? " Motivo: "+j.motivo+"." : "")+" Puedes volver a registrarte.");
+      else if(j.estado==="Restringido") aviso("Tus accesos están restringidos porque no se aceptó el acuerdo de uso.");
       else if(j.estado==="Baja") aviso("Tu acceso fue dado de baja. Si crees que es un error, comunícate con el administrador de tu congregación.");
       else aviso("Este correo aún no está registrado. Usa «Registrarse».");
     }).catch(function(e){ aviso("Error: "+e.message); });
@@ -428,7 +460,7 @@ function irAForm(){ $("mail").value = correoReg; $("mail").readOnly = true; ver(
 function validarCodigo(cod){
   return api({accion:"codigo", codigo:cod}).then(function(j){
     codigoReg = cod; consNombre = j.nombre; consTel = j.tel;
-    $("cn1").textContent = j.nombre; $("tel1").textContent = j.tel;
+    $("ctexto").textContent = j.consentimiento;
     irAForm();
   });
 }
@@ -463,7 +495,7 @@ function mostrarAcuerdo(a){
 function resolverAcuerdo(acepta){
   $("acerr").classList.add("hide");
   api({accion:"acuerdo", acepta:acepta}).then(function(){ return api({accion:"sesion", conFoto:true}); })
-    .then(function(j){ if(j.congregacion) setNombre(j.congregacion); mostrarApp(j.perfil); })
+    .then(function(j){ if(!j.perfil){ salirSesion(); aviso("Tus accesos fueron restringidos."); return; } mostrarApp(j.perfil); })
     .catch(function(e){ $("acerr").textContent = e.message; $("acerr").classList.remove("hide"); });
 }
 $("acsi").addEventListener("click", function(){ resolverAcuerdo(true); });
@@ -665,7 +697,7 @@ function cargarPdfJs(cb){
   document.head.appendChild(s);
 }
 function leerPdf(u8){
-  return pdfjsLib.getDocument({data:u8}).promise.then(function(doc){
+  return pdfjsLib.getDocument({data:u8, isEvalSupported:false}).promise.then(function(doc){
     var items = [], seq = Promise.resolve();
     for(var n=1; n<=doc.numPages; n++) (function(n){
       seq = seq.then(function(){ return doc.getPage(n); }).then(function(p){
@@ -682,26 +714,165 @@ $("sarch").addEventListener("click", function(e){
   var b = e.target.closest("button[data-imp]"); if(!b) return;
   var msg = function(t){ var m = $("impmsg"); if(m){ m.textContent = t; m.classList.remove("hide"); } };
   var lector = LECTORES[secActual];
-  if(!lector){ msg("Esta sección todavía no se puede cargar desde PDF."); return; }
-  if(b.dataset.rep && !b.dataset.ok){ b.dataset.ok = "1"; b.textContent = "Tocar de nuevo para reemplazar"; msg("Se reemplazará el programa de ese mes y se perderán los nombres que hayas cambiado en la app."); return; }
+    if(b.dataset.rep && !b.dataset.ok){ b.dataset.ok = "1"; b.textContent = "Tocar de nuevo para reemplazar"; msg("Se reemplazará el programa de ese mes y se perderán los nombres que hayas cambiado en la app."); return; }
   b.disabled = true; msg("Leyendo el programa…");
   cargarPdfJs(function(err){
     if(err){ msg(err.message); b.disabled = false; return; }
-    api({accion:"pdfArchivo", id:b.dataset.imp}).then(function(j){
-      var bin = atob(j.b64), u8 = new Uint8Array(bin.length);
-      for(var i=0; i<bin.length; i++) u8[i] = bin.charCodeAt(i);
-      return leerPdf(u8);
-    }).then(function(items){
-      if(!items.some(function(i){ return String(i.s).trim(); })) throw new Error("Este PDF es una imagen y no tiene texto. Guárdalo como PDF directamente desde el archivo original (Excel, Word u Hojas de cálculo), sin fotos, capturas ni convertidores.");
-      var r = lector(items); if(!r.ok) throw new Error(r.error); return r;
-    }).then(function(r){
-      return api({accion:"importarProg", seccion:secActual, id:b.dataset.imp, mes:r.mes, anio:r.anio, filas:r.filas});
-    }).then(function(j){
-      cargarProg(); $("edmsg").textContent = "Programa cargado ("+j.filas+" filas). Ya puedes editar los nombres."; $("edmsg").classList.remove("hide");
-    }).catch(function(e){ msg(e.message); b.disabled = false; });
+    tomar(function(){
+      api({accion:"pdfArchivo", id:b.dataset.imp}).then(function(j){
+        return leerPdf(Uint8Array.from(atob(j.b64), function(c){ return c.charCodeAt(0); }));
+      }).then(function(items){
+        if(!items.some(function(i){ return String(i.s).trim(); })) throw new Error("Este PDF es una imagen y no tiene texto. Expórtalo desde el archivo original.");
+        var r = lector ? lector(items) : {ok:false}, tabla = columnas(items);
+        abrirEditor({id:b.dataset.imp, filas:r.ok ? r.filas : adivinar(tabla, secActual), tabla:tabla});
+        b.disabled = false; msg("Revisa las filas abajo antes de guardar.");
+      }).catch(function(e){ liberar(); msg(e.message); b.disabled = false; });
+    }, function(){ b.disabled = false; msg(""); });
   });
 });
-function salirEdicion(){ $("bedit").classList.remove("hide"); $("edbar").classList.add("hide"); $("edmsg").classList.add("hide"); }
+/* ---------- Buscador y pestañas ---------- */
+$("filtro").addEventListener("input", function(e){
+  var q = e.target.value.toLowerCase().trim();
+  [].forEach.call(document.querySelectorAll("#sprog .vm-f:not(.vm-col), #sprog .pr"), function(f){ f.classList.toggle("hide", !!q && f.textContent.toLowerCase().indexOf(q)<0); });
+});
+$("filtro").addEventListener("click", function(e){
+  var t = e.target.dataset.t; if(t===undefined) return;
+  [].forEach.call(document.querySelectorAll("#sprog .vm-sem, #sprog .uc"), function(b,i){ b.classList.toggle("hide", t!=="-1" && +t!==i); });
+});
+/* ---------- Turno de edición ---------- */
+var turno = "", latido = 0, ed = null;
+function tomar(ok, no){
+  var s = secActual;
+  api({accion:"bloquear", seccion:s}).then(function(){
+    if(turno && turno!==s) liberar(); clearInterval(latido); turno = s;
+    latido = setInterval(function(){ api({accion:"bloquear", seccion:s}).catch(function(e){ clearInterval(latido); alert(e.message); }); }, 45000);
+    ok();
+  }).catch(function(e){ alert(e.message); if(no) no(); });
+}
+function liberar(){ if(!turno) return; clearInterval(latido); var s = turno; turno = ""; api({accion:"liberar", seccion:s}).catch(function(){}); }
+/* ---------- Editor de filas: sirve para escribir a mano y para leer cualquier PDF ---------- */
+var CAMPOS = [["periodo","Periodo"],["fecha","Fecha"],["resp","Responsabilidad"],["detalle","Detalle"],["asignado","Asignado"]];
+function columnas(items){
+  var lineas = [], l = null, xs = [], cols = [];
+  items.filter(function(i){ return String(i.s).trim(); }).sort(function(a,b){ return a.y-b.y || a.x-b.x; })
+    .forEach(function(i){ if(!l || i.y-l.y > 3){ l = {y:i.y, it:[]}; lineas.push(l); } l.it.push(i); });
+  lineas.forEach(function(l){
+    l.c = [];
+    l.it.sort(function(a,b){ return a.x-b.x; }).forEach(function(i){
+      var p = l.c[l.c.length-1];
+      if(p && i.x-p.x1 < 6){ p.t += " "+i.s; p.x1 = i.x+i.w; } else l.c.push({x:i.x, x1:i.x+i.w, t:i.s});
+    });
+    l.c.forEach(function(c){ xs.push(c.x); });
+  });
+  xs.sort(function(a,b){ return a-b; }).forEach(function(x){ var c = cols[cols.length-1]; if(!c || x-c.fin > 15) cols.push({ini:x, fin:x}); else c.fin = x; });
+  return lineas.map(function(l){
+    var f = cols.map(function(){ return ""; });
+    l.c.forEach(function(c){ var k = 0; cols.forEach(function(p,i){ if(c.x >= p.ini) k = i; }); f[k] = (f[k]+" "+c.t).trim(); });
+    return f;
+  });
+}
+function adivinar(tabla, sec){
+  var out = [], periodo = "", banda = "Tesoros de la Biblia", dia = "", cab = null;
+  var DIA = /^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/i;
+  function add(resp, det, asg, ed){ out.push({periodo:periodo, fecha:"", resp:resp, detalle:det||"", asignado:asg||"", editable:ed!==false}); }
+  tabla.forEach(function(f){
+    var c = f.filter(Boolean), t = c.join(" ").replace(/\s+/g," ").trim(), m;
+    if(!t) return;
+    if(sec === "Programa de Predicación"){
+      var col = function(re){ var k = -1; f.forEach(function(x,i){ if(re.test(x)) k = i; }); return k; };
+      if(col(/conductor/i)>=0 && col(/hora/i)>=0){ cab = [col(/conductor/i), col(/punto/i), col(/territorio/i)]; return; }
+      var hi = col(/\d{1,2}:\d{2}/), d = c.filter(function(x){ return DIA.test(x); })[0];
+      if(d) dia = d;
+      if(hi>=0){
+        var resto = f.slice(hi+1).filter(Boolean), v = cab ? cab.map(function(k){ return f[k]||""; }) : resto;
+        periodo = "Programa semanal";
+        add(dia || "Sin día", f[hi]+" | "+(v[1]||"")+" | "+(v[2]||""), v[0]);
+        return;
+      }
+    }
+    if((m = /\d{1,2}(\s+de\s+[a-záéíóú]+)?\s+al?\s+\d{1,2}\s+de\s+[a-záéíóú]+/i.exec(t)) && !/min/i.test(t)){ periodo = t; banda = "Tesoros de la Biblia"; return; }
+    if(/tesoros de la biblia/i.test(t)){ banda = "Tesoros de la Biblia"; return; }
+    if(/seamos mejores/i.test(t)){ banda = "Seamos mejores maestros"; return; }
+    if(/nuestra vida cristiana/i.test(t)){ banda = "Nuestra Vida Cristiana"; return; }
+    var can = /(?:canci[oó]n|c[aá]ntico|♫)\s*:?\s*(\d+)/i.exec(t);
+    if(can){ add("Canción", can[1], "", false); t = t.replace(can[0],"").replace(/[♫•|]/g,"").trim(); if(!t) return; c = [t]; }
+    if((m = /^[•\s]*(presidente|oraci[oó]n inicial|oraci[oó]n final|lector)\b\s*[:\-]?\s*(.*)$/i.exec(t))){
+      var r = m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase().replace("oracion","oración");
+      add(r, "", m[2]); return;
+    }
+    if((m = /^(\d+\.\s*.+?)\s*\((\d+)\s*min[^)]*\)\s*(.*)$/i.exec(t))){
+      var nombres = c.length>1 ? c.slice(1).filter(function(x){ return !/\(\d+\s*min/i.test(x); }) : [m[3]];
+      var det = banda+" · "+m[2]+" min";
+      if(nombres.length===2 && /^Seamos/.test(banda)){ add(m[1]+" — Titular", det, nombres[0]); add(m[1]+" — Ayudante", det, nombres[1]); }
+      else add(m[1], det, nombres.join(" "));
+      return;
+    }
+    add(c[0], c.slice(1,-1).join(" "), c.length>1 ? c[c.length-1] : "");
+  });
+  return out;
+}
+function sobrantes(tabla, filas){
+  var n = function(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9áéíóúñ]/g,""); };
+  var todo = n(filas.map(function(r){ return [r.periodo,r.fecha,r.resp,r.detalle,r.asignado].join(" "); }).join(" "));
+  return tabla.filter(function(f){ return f.some(function(x){ return n(x) && todo.indexOf(n(x))<0; }); }).map(function(f){ return f.filter(Boolean).join(" · "); });
+}
+function filaEd(r){
+  return '<div class="uc fe" data-e="'+(r.editable===false ? 0 : 1)+'">'+CAMPOS.map(function(c){ return '<input type="text" data-k="'+c[0]+'" placeholder="'+c[1]+'" aria-label="'+c[1]+'" value="'+esc(r[c[0]])+'">'; }).join("")+'<button class="sec" data-x="del">Quitar fila</button></div>';
+}
+function abrirEditor(o){
+  ed = o;
+  var mapa = []; try { mapa = JSON.parse(localStorage.getItem("mapa:"+secActual)) || []; } catch(e){}
+  var h = '<div class="aviso">';
+  if(!o.id) h += '<label>Mes del programa</label><input type="month" id="emes" value="'+o.mesIso+'">';
+  if(o.tabla) h += '<b>Columnas del PDF</b><div class="sub">Si las filas no salen bien, indica qué es cada columna y pulsa «Aplicar». Se recordará para la próxima vez.</div>'+
+    (o.tabla[0]||[]).map(function(_,i){
+      var muestra = o.tabla.map(function(f){ return f[i]; }).filter(Boolean).slice(0,3).join(" / ");
+      return '<label>'+esc(muestra)+'</label><select class="map"><option value="">Ignorar</option>'+CAMPOS.map(function(c){ return '<option value="'+c[0]+'"'+(mapa[i]===c[0]?' selected':'')+'>'+c[1]+'</option>'; }).join("")+'</select>';
+    }).join("")+'<div class="fila"><button class="sec" data-x="map">Aplicar</button></div>';
+  h += '</div><div id="efilas">'+o.filas.map(filaEd).join("")+'</div><div class="fila"><button class="sec" data-x="add">Agregar fila</button></div><div class="fila"><button class="pri" data-x="ok">Guardar programa</button><button class="sec" data-x="no">Cancelar</button></div>';
+  var sob = o.tabla ? sobrantes(o.tabla, o.filas) : [];
+  if(o.tabla) h += '<div class="fila"><button class="sec" data-x="adv">Probar lectura por palabras</button></div>';
+  if(sob.length) h += '<details class="aviso"><summary>Revisar: '+sob.length+' líneas del PDF no están completas en las filas</summary>'+sob.map(function(t){ return '<div class="pr"><span class="pm">'+esc(t)+'</span><button class="sec" data-x="linea" data-l="'+esc(t)+'">Agregar</button></div>'; }).join("")+'</details>';
+  $("edt").innerHTML = h;
+}
+$("edt").addEventListener("click", function(e){
+  var x = e.target.dataset.x; if(!x) return;
+  if(x==="add") $("efilas").insertAdjacentHTML("beforeend", filaEd({}));
+  else if(x==="adv") $("efilas").innerHTML = adivinar(ed.tabla, secActual).map(filaEd).join("");
+  else if(x==="linea"){ $("efilas").insertAdjacentHTML("beforeend", filaEd({resp:e.target.dataset.l})); e.target.closest(".pr").remove(); }
+  else if(x==="del") e.target.closest(".fe").remove();
+  else if(x==="no") salirEdicion();
+  else if(x==="map"){
+    var mapa = [].map.call(document.querySelectorAll("#edt .map"), function(s){ return s.value; });
+    try { localStorage.setItem("mapa:"+secActual, JSON.stringify(mapa)); } catch(err){}
+    var ant = {};
+    $("efilas").innerHTML = ed.tabla.map(function(f){
+      var r = {};
+      mapa.forEach(function(k,i){ if(k && f[i]) r[k] = r[k] ? r[k]+" "+f[i] : f[i]; });
+      if(!r.resp) return "";
+      ["periodo","fecha"].forEach(function(k){ r[k] = ant[k] = r[k] || ant[k]; });
+      return filaEd(r);
+    }).join("");
+  } else {
+    var d = {accion:"importarProg", seccion:secActual, id:ed.id, filas:[].map.call(document.querySelectorAll("#efilas .fe"), function(f){
+      var r = {editable:f.dataset.e==="1"};
+      [].forEach.call(f.querySelectorAll("input"), function(i){ r[i.dataset.k] = i.value.trim(); });
+      return r;
+    })};
+    if(!ed.id){ var m = $("emes").value.split("-"); d.anio = +m[0]; d.mes = m[1]-1; }
+    var btn = e.target; btn.disabled = true;
+    api(d).then(function(j){ salirEdicion(); cargarProg(); $("edmsg").textContent = "Programa guardado ("+j.filas+" filas)."; $("edmsg").classList.remove("hide"); })
+      .catch(function(err){ btn.disabled = false; alert(err.message); });
+  }
+});
+var NMES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+function manual(iso){
+  var p = iso.split("-"), mes = NMES[p[1]-1]+" "+p[0];
+  abrirEditor({mesIso:iso, filas:prog.filter(function(r){ return r.mes===mes; })});
+}
+$("bman").addEventListener("click", function(){ tomar(function(){ var d = new Date(); manual(d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)); }); });
+$("edt").addEventListener("change", function(e){ if(e.target.id==="emes" && e.target.value) manual(e.target.value); });
+function salirEdicion(){ liberar(); $("edt").innerHTML = ""; $("bedit").classList.remove("hide"); $("edbar").classList.add("hide"); $("edmsg").classList.add("hide"); }
 function htmlVyM(ed){
   var MES = {}, orden = [];
   prog.forEach(function(r){
@@ -750,13 +921,25 @@ function htmlVyM(ed){
       (m ? '<table class="vm-mes"><tr><td>Mes</td><td>'+esc(p[0])+'</td></tr><tr><td>Año</td><td>'+esc(p[1]||"")+'</td></tr></table>' : '')+'</div>'+s.map(semana).join("");
   }).join("")+'</div>';
 }
+function htmlMes(ed){
+  if(secActual === "Vida y Ministerio Cristianos" && prog.every(function(r){ return (/^\d+\. /.test(r.resp) && /^(Tesoros|Seamos|Nuestra).* · \d+ min/.test(r.detalle)) || /^(Presidente|Oración inicial|Oración final|Lector|Canción|Palabras de introducción|Palabras de conclusión)$/.test(r.resp); })) return htmlVyM(ed);
+  if(secActual === "Programa de Predicación" && prog.every(function(r){ return r.detalle.indexOf(" | ")>=0; })) return htmlPred(ed);
+  return htmlGen(ed);
+}
 function pintarProg(ed){
+  $("filtro").innerHTML = "";
   if(!prog.length){ $("sprog").innerHTML = '<div class="vac">'+ico("inbox")+' Aún no hay un programa cargado en esta sección</div>'; return; }
-  if(secActual === "Vida y Ministerio Cristianos"){ $("sprog").innerHTML = htmlVyM(ed); return; }
-  if(secActual === "Programa de Predicación"){ $("sprog").innerHTML = htmlPred(ed); return; }
+  var todo = prog, meses = [];
+  todo.forEach(function(r){ if(meses.indexOf(r.mes)<0) meses.push(r.mes); });
+  $("sprog").innerHTML = meses.map(function(m){ prog = todo.filter(function(r){ return r.mes===m; }); return htmlMes(ed); }).join("");
+  prog = todo;
+  var bl = document.querySelectorAll("#sprog .vm-sem, #sprog .uc");
+  $("filtro").innerHTML = '<input type="text" id="busca" placeholder="Buscar nombre o asignación…" aria-label="Buscar">'+(bl.length>1 ? '<div class="tabs"><button class="sec" data-t="-1">Todas</button>'+[].map.call(bl, function(b,i){ var t = b.querySelector(".vm-h, .ph"); return '<button class="sec" data-t="'+i+'">'+esc((t.firstChild||t).textContent.slice(0,22))+'</button>'; }).join("")+'</div>' : "");
+}
+function htmlGen(ed){
   var grupos = [], idx = {};
   prog.forEach(function(r){ if(idx[r.periodo]===undefined){ idx[r.periodo] = grupos.length; grupos.push({p:r.periodo, f:[]}); } grupos[idx[r.periodo]].f.push(r); });
-  $("sprog").innerHTML = grupos.map(function(g){
+  return grupos.map(function(g){
     return '<div class="uc"><div class="ph">'+esc(g.p)+'</div>'+g.f.map(function(r){
       var izq = '<div class="pm">'+(r.fecha ? '<span class="pf">'+esc(r.fecha)+'</span>' : '')+'<b>'+esc(r.resp)+'</b>'+(r.detalle ? '<span class="sub">'+esc(r.detalle)+'</span>' : '')+'</div>';
       var der = (ed && r.editable) ? '<input type="text" class="asg" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'" value="'+esc(r.asignado)+'" maxlength="80" placeholder="Nombre de la persona">' : '<div class="pa">'+(r.editable ? esc(r.asignado||"—") : "")+'</div>';
@@ -782,18 +965,18 @@ function cargarFilas(sec){
 function cargarProg(){
   var sec = secActual;
   $("sarch").innerHTML = ""; prog = [];
-  $("sprog").innerHTML = '<p class="sub">Cargando…</p>';
+  $("filtro").innerHTML = ""; $("sprog").innerHTML = '<p class="sub">Cargando…</p>';
   // Primero muestra lo guardado; después revisa Drive sin hacer esperar
   Promise.all([cargarArch(sec), cargarFilas(sec)])
     .then(function(){ return api({accion:"sincronizar", seccion:sec}); })
     .then(function(j){ if(j.cambios && sec===secActual){ cargarArch(sec); cargarFilas(sec); } })
     .catch(function(e){ console.error(e); });
 }
-$("bedit").addEventListener("click", function(){ $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); });
+$("bedit").addEventListener("click", function(){ tomar(function(){ $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); }); });
 $("bcan").addEventListener("click", function(){ salirEdicion(); pintarProg(false); });
 $("bgua").addEventListener("click", function(){
   var cambios = [].filter.call(document.querySelectorAll("#sprog input.asg"), function(i){ return i.value.trim() !== i.dataset.o; })
-    .map(function(i){ return {id:i.dataset.id, asignado:i.value}; });
+    .map(function(i){ return {id:i.dataset.id, asignado:i.value, antes:i.dataset.o}; });
   if(!cambios.length){ $("edmsg").textContent = "No hay cambios por guardar."; $("edmsg").classList.remove("hide"); return; }
   $("bgua").disabled = true;
   api({accion:"editarProg", seccion:secActual, cambios:cambios}).then(function(j){
@@ -826,9 +1009,49 @@ function abrirNotif(){
     return api({accion:"leidas"});
   }).catch(function(e){ $("nlista").innerHTML = '<p class="msg">'+esc(e.message)+'</p>'; });
 }
+/* ---------- Sonido y vibración ---------- */
+var pref = {son:"campana", vib:"corta", sis:false}, audio = null;
+try { Object.assign(pref, JSON.parse(localStorage.getItem("avisosPref"))||{}); } catch(e){}
+function guardarPref(){ try { localStorage.setItem("avisosPref", JSON.stringify(pref)); } catch(e){ amsg("No se pudo guardar en este teléfono."); } }
+function amsg(t){ $("amsg").textContent = t; $("amsg").classList.remove("hide"); }
+if(navigator.serviceWorker) navigator.serviceWorker.register("sw.js").catch(function(e){ console.error(e); });
+function activarAudio(){ var A = window.AudioContext || window.webkitAudioContext; if(!A) return; audio = audio || new A(); if(audio.state==="suspended") audio.resume(); }
+document.addEventListener("click", activarAudio);
+function sonar(){
+  if(pref.son==="propio" && pref.archivo){ new Audio(pref.archivo).play().catch(function(e){ console.error(e); }); return; }
+  var notas = {campana:[880,1320], doble:[660,660], suave:[440]}[pref.son];
+  if(!notas || !audio) return;
+  notas.forEach(function(f,i){
+    var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i*0.25;
+    o.frequency.value = f; g.gain.setValueAtTime(pref.son==="suave" ? 0.1 : 0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.22);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+0.23);
+  });
+}
+function enApp(){ sonar(); var v = {corta:[200], larga:[700], doble:[200,100,200]}[pref.vib]; if(v && navigator.vibrate) navigator.vibrate(v); }
+function sistemaOk(){ return pref.sis && window.Notification && Notification.permission==="granted" && !!navigator.serviceWorker; }
+function alertar(texto){
+  if(!sistemaOk()) return enApp();
+  navigator.serviceWorker.ready.then(function(r){ return r.showNotification(nombreCong ? "Congregación "+nombreCong : "Aviso", {body:texto || "Tienes una notificación nueva.", icon:"icon-192.png", tag:"aviso", renotify:true}); }).catch(enApp);
+}
+function pintarAj(){ $("asis").textContent = sistemaOk() ? "Tono del teléfono: activado" : "Usar el tono del teléfono"; $("ason").value = pref.son; $("avib").value = pref.vib; }
+$("daj").addEventListener("click", function(){ $("amsg").classList.add("hide"); pintarAj(); ver("ajustes"); });
+$("vaj").addEventListener("click", function(){ ver("app"); });
+$("asis").addEventListener("click", function(){
+  if(sistemaOk()){ pref.sis = false; guardarPref(); pintarAj(); return; }
+  if(!window.Notification || !navigator.serviceWorker){ amsg("Este navegador no permite notificaciones del sistema."); return; }
+  Notification.requestPermission().then(function(p){ pref.sis = p==="granted"; guardarPref(); pintarAj(); if(!pref.sis) amsg("Permite las notificaciones en los ajustes del navegador."); });
+});
+$("ason").addEventListener("change", function(){ pref.son = this.value; guardarPref(); });
+$("avib").addEventListener("change", function(){ pref.vib = this.value; guardarPref(); });
+$("aaud").addEventListener("change", function(){
+  var f = this.files[0]; if(!f) return;
+  if(f.size > 512000){ amsg("El audio supera 500 KB."); return; }
+  var r = new FileReader(); r.onload = function(){ pref.archivo = r.result; pref.son = "propio"; guardarPref(); pintarAj(); }; r.readAsDataURL(f);
+});
+$("aprob").addEventListener("click", function(){ activarAudio(); alertar(); if(!navigator.vibrate) amsg("Este teléfono no permite que la app controle la vibración."); });
 setInterval(function(){
-  if(tok && perfil && !$("app").classList.contains("hide")){
-    api({accion:"sesion"}).then(function(j){ if(j.perfil){ perfil.noLeidas = j.perfil.noLeidas; badge(); } }).catch(function(){});
+  if(tok && perfil && (!document.hidden || sistemaOk())){
+    api({accion:"avisos"}).then(function(j){ if(!perfil) return; if(j.noLeidas > perfil.noLeidas) alertar(j.ultimo); perfil.noLeidas = j.noLeidas; badge(); }).catch(function(e){ console.error(e); });
   }
 }, 60000);
 
@@ -979,11 +1202,9 @@ function cargarFotos(){
 }
 function sigF(){
   if(cargandoF || !colaF.length) return;
-  var id = colaF.shift();
-  if(fotos[id]!==undefined) return sigF();
-  cargandoF = true;
-  api({accion:"foto", id:id}).then(function(j){ fotos[id] = j.foto || ""; }).catch(function(){ fotos[id] = ""; })
-    .then(function(){ cargandoF = false; aplicaFoto(id); sigF(); });
+  var ids = colaF.splice(0,20); cargandoF = true;
+  api({accion:"fotos", ids:ids}).then(function(j){ ids.forEach(function(i){ fotos[i] = j.fotos[i] || ""; aplicaFoto(i); }); })
+    .catch(function(e){ console.error(e); }).then(function(){ cargandoF = false; sigF(); });
 }
 
 /* ---------- Cambiar nombre de la congregación ---------- */
