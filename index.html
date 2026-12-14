@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>April</title>
+<title>Anon</title>
 <style>
 :root{--bg:#0a0f1d;--card:#0f1628;--bd:#26324d;--tx:#eaf0ff;--mu:#8e9bb9;--ac:#2f6bff;--ac2:#1d57e6;--on:#fff;--ic:#5b92ff;--er:#ff6b6b;--ok:#3ddc97;--fld:rgba(255,255,255,.05)}
 body.oro{--bg:#14110d;--card:#221c12;--bd:#4d4126;--tx:#f6ecd4;--mu:#bba979;--ac:#e3ae3c;--ac2:#c48b1e;--on:#1b1409;--ic:#e3ae3c}
@@ -99,6 +99,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pr .pm{flex:1}.pr .pm b{display:block}.pr .pf{color:var(--mu);font-size:.8rem;display:block}
 .pr .pa{min-width:38%;text-align:right;font-weight:600}
 .pr.ed{flex-direction:column}.pr.ed input{padding:9px}
+.pro .fila{display:none}
+.pchk{width:22px;height:22px;margin-right:10px;flex:none}
 </style>
 </head>
 <body class="oro">
@@ -174,6 +176,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <h2><span class="i-uc"></span> Solicitudes pendientes</h2>
 <div id="lpend"></div>
 <h2><span class="i-us"></span> Usuarios</h2>
+<div id="lpro"></div>
 <div id="lusu"></div>
 <h2><span class="i-o"></span> Bajas</h2>
 <div id="lbaj"></div>
@@ -714,7 +717,34 @@ function pintar(j){
     return '<div class="uc" data-id="'+esc(u.id)+'"><div class="uh"><span class="av l" data-f="'+esc(u.id)+'">'+esc(iniciales(u.nombres,u.apellidos))+'</span><div><div class="n">'+esc(u.nombres+" "+u.apellidos)+'</div><div class="sub">Motivo: '+esc(u.motivo)+'</div></div></div>'+
       '<div class="fila"><button class="pri" data-a="rea">Reactivar</button></div><div class="ext"></div></div>';
   }).join("") : '<div class="vac">'+ico("inbox")+' No hay usuarios dados de baja</div>';
+  pintarPro(j);
 }
+var modoPro = false;
+function elegible(u, j){ return u.id!==j.yo && u.adm!=="Propietario" && u.rol!=="Coordinador" && (!u.adm || j.puedeNombrar); }
+function pintarPro(j){
+  var box = $("lpro");
+  ["lusu","lbaj"].forEach(function(i){ $(i).classList.toggle("pro", modoPro); });
+  if(!modoPro){ box.innerHTML = '<button class="sec" data-p="ini" style="width:100%;margin-bottom:10px">'+ico("shp")+' Limpieza por Protección</button>'; return; }
+  box.innerHTML = '<div class="aviso"><b>Limpieza por Protección</b><div class="sub">Marca los usuarios cuyos datos quieres eliminar.</div><div class="fila"><button class="sec" data-p="todos">Seleccionar todos</button><button class="danger" data-p="del">Eliminar seleccionados</button><button class="sec" data-p="no">Cancelar</button></div><div id="pmsg"></div></div>';
+  var el = {}; j.usuarios.concat(j.bajas||[]).forEach(function(u){ el[u.id] = elegible(u, j); });
+  ["lusu","lbaj"].forEach(function(i){ [].forEach.call($(i).querySelectorAll(".uc"), function(c){
+    if(el[c.dataset.id]) c.querySelector(".uh").insertAdjacentHTML("afterbegin", '<input type="checkbox" class="pchk">');
+  }); });
+}
+$("lpro").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b || !b.dataset.p) return;
+  var p = b.dataset.p;
+  var marc = function(){ return [].map.call(document.querySelectorAll(".pchk:checked"), function(c){ return c.closest(".uc").dataset.id; }); };
+  if(p==="ini"){ modoPro = true; pintar(datos); cargarFotos(); }
+  else if(p==="no"){ modoPro = false; pintar(datos); cargarFotos(); }
+  else if(p==="todos"){ var cs = document.querySelectorAll(".pchk"), todos = [].every.call(cs, function(c){ return c.checked; }); [].forEach.call(cs, function(c){ c.checked = !todos; }); }
+  else if(p==="del"){
+    var n = marc().length;
+    if(!n){ $("pmsg").innerHTML = '<div class="msg">Selecciona al menos un usuario.</div>'; return; }
+    $("pmsg").innerHTML = '<div class="aviso"><b>¿Está seguro que desea eliminar estos usuarios para proteger sus datos?</b><div class="sub">'+n+' seleccionado(s). Esta acción no se puede deshacer.</div><div class="fila"><button class="pri" data-p="si">Sí</button><button class="sec" data-p="no">No</button></div></div>';
+  }
+  else if(p==="si"){ var ids = marc(); modoPro = false; enviar({accion:"proteger", ids:ids}); }
+});
 function checks(sel){
   var h = "";
   for(var g in SECC){
