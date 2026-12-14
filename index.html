@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Congregación</title>
+<title>Anon</title>
 <style>
 :root{--bg:#0a0f1d;--card:#0f1628;--bd:#26324d;--tx:#eaf0ff;--mu:#8e9bb9;--ac:#2f6bff;--ac2:#1d57e6;--on:#fff;--ic:#5b92ff;--er:#ff6b6b;--ok:#3ddc97;--fld:rgba(255,255,255,.05)}
 body.oro{--bg:#14110d;--card:#221c12;--bd:#4d4126;--tx:#f6ecd4;--mu:#bba979;--ac:#e3ae3c;--ac2:#c48b1e;--on:#1b1409;--ic:#e3ae3c}
@@ -12,6 +12,8 @@ body{margin:0;min-height:100vh;color:var(--tx);font:16px/1.45 system-ui,-apple-s
 body.oro{background:radial-gradient(circle at 50% 0,rgba(227,174,60,.12),transparent 55%),var(--bg)}
 .card{max-width:480px;margin:0 auto;border:1px solid var(--bd);border-radius:22px;padding:22px 20px;background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,0) 40%),var(--card);box-shadow:0 12px 40px #0008}
 h1{font-size:1.45rem;margin:0}
+.danger{background:#d64545;color:#fff}
+.btnlnk{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:10px;border-radius:12px;background:var(--fld);border:1px solid var(--bd);color:var(--tx);text-decoration:none;font-weight:600}
 h2{display:flex;align-items:center;gap:8px;font-size:1.05rem;margin:22px 0 8px}
 h2 svg{color:var(--mu)}
 .sub{color:var(--mu);font-size:.9rem;margin:2px 0 0}
@@ -32,8 +34,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .fila{display:flex;gap:8px;margin-top:10px}
 .fila button{flex:1;padding:10px;display:flex;align-items:center;justify-content:center;gap:8px}
 .ib{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:12px;position:relative;color:var(--tx)}
-.ib.back{margin:0 0 8px -8px}
-.bd{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:var(--on);font-size:.7rem;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.ib.back,.ib.bk2{margin:0 0 8px -8px}
+.bd{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;color:#fff;font-weight:700;font-size:.7rem;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .av{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;flex:none;background:#2a3b63 center/cover no-repeat;color:#dbe6ff;font-weight:700;font-size:.95rem;border:2px solid rgba(91,146,255,.6);box-shadow:0 0 14px rgba(47,107,255,.45)}
 .av.l{width:52px;height:52px}.av.xl{width:96px;height:96px;font-size:1.6rem}
 .tag{display:inline-block;margin-left:6px;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:700;vertical-align:middle;background:var(--ac);color:var(--on)}
@@ -90,6 +92,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .chk label{display:flex;gap:6px;margin:4px 0;color:var(--tx)}
 .chk b{display:block;margin-top:8px;font-size:.85rem;color:var(--mu)}
 .chk input{width:auto}
+.actex{white-space:pre-wrap;font-size:.92rem;line-height:1.55;max-height:58vh;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:12px;background:rgba(255,255,255,.03)}
+.ph{font-weight:700;margin-bottom:6px}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.ph + .pr{border-top:0}
+.pr .pm{flex:1}.pr .pm b{display:block}.pr .pf{color:var(--mu);font-size:.8rem;display:block}
+.pr .pa{min-width:38%;text-align:right;font-weight:600}
+.pr.ed{flex-direction:column}.pr.ed input{padding:9px}
 </style>
 </head>
 <body class="oro">
@@ -108,6 +117,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </svg>
 <p class="bv">BIENVENIDO A</p>
 <h1 class="nomc"><span id="cn0"></span><span class="spk">✦</span></h1>
+<p class="sub" id="lema" style="margin:-14px 0 20px"></p>
 <button id="ini" class="gm"><span class="g">G</span><span class="t">Iniciar sesión usando Gmail</span></button>
 <div class="or"><span class="ring"></span></div>
 <button id="irreg" class="pri">Registrarse</button>
@@ -120,7 +130,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <h1>Crear perfil</h1>
 <p class="sub">Completa tus datos para solicitar acceso.</p>
 <div class="fotoR" style="margin-top:14px"><div id="prev"></div>
-<div style="flex:1"><label style="margin:0 0 4px">Foto de perfil (opcional)</label><input type="file" id="foto" accept="image/*"></div></div>
+<div style="flex:1"><label style="margin:0 0 4px">Foto de perfil (opcional)</label><input type="file" id="foto" accept=".jpg,.jpeg,.png,.webp,.heic"></div></div>
+<div id="fotoerr" class="msg hide" style="font-weight:400;font-size:.85rem">Foto omitida: solo se aceptan .jpg, .jpeg, .png, .webp o .heic de hasta 1 MB.</div>
 <label>Nombres</label><input type="text" id="nom" autocomplete="given-name">
 <label>Apellidos</label><input type="text" id="ape" autocomplete="family-name">
 <label>Fecha de nacimiento</label><input type="date" id="fn">
@@ -132,8 +143,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <h2>Consentimiento para el tratamiento de datos personales</h2>
 <p>Los datos personales ingresados serán recopilados y almacenados por la Congregación <b id="cn1"></b> de los Testigos de Jehová, con la finalidad de llevar un registro de sus miembros, coordinar su participación en el programa de educación bíblica gratuita, brindar soporte espiritual y ponerse en contacto con usted cuando se requiera.</p>
 <p>Sus datos se conservarán mientras mantenga su vínculo con la congregación o hasta que solicite su cancelación. Usted puede acceder, rectificar, cancelar u oponerse al tratamiento de sus datos, o revocar este consentimiento en cualquier momento, llamando al <b id="tel1"></b>.</p>
-<p>Si está de acuerdo con brindar su consentimiento expreso, marque «Sí, acepto»; de lo contrario, marque «No, acepto».</p>
-<div class="op"><label><input type="radio" name="ok" value="si"> Sí, acepto</label><label><input type="radio" name="ok" value="no"> No, acepto</label></div>
+<p>Si está de acuerdo con brindar su consentimiento expreso, marque «Sí, acepto»; de lo contrario, marque «No acepto».</p>
+<div class="op"><label><input type="radio" name="ok" value="si"> Sí, acepto</label><label><input type="radio" name="ok" value="no"> No acepto</label></div>
 </div>
 <div class="btns"><button id="reg" class="pri" disabled>Registrar</button><button id="sal" class="sec">Salir</button></div>
 <div id="err" class="msg hide"></div>
@@ -141,7 +152,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 <div id="app" class="hide">
 <div class="top">
-<div><h1 id="hola"></h1><p class="sub" id="rolx"></p></div>
+<div><h1 id="hola"></h1><p class="sub" id="cgn"></p><p class="sub" id="rolx"></p></div>
 <div class="tr"><button id="bnot" class="ib" aria-label="Notificaciones"><span id="ibell"></span><span id="nbadge" class="bd hide"></span></button>
 <button id="bfoto" class="av" aria-label="Menú"></button></div>
 </div>
@@ -157,20 +168,30 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div id="admin" class="hide">
 <button class="ib back" aria-label="Volver"><span class="ia"></span></button>
 <h1>Panel de administrador</h1>
-<div class="cupo"><div class="l"><b id="cn">0 / 3 administradores</b><div class="bar"><i id="barf"></i></div></div><span class="m">(además del Propietario)</span></div>
+<div class="cupo"><div class="l"><b id="cn">0 / 3 administradores</b><div class="bar"><i id="barf"></i></div></div><span class="m">(además del Propietario y el Coordinador)</span></div>
+<div class="cupo"><div class="l"><span class="m">Congregación</span><div><b id="cgadm"></b></div><span class="m">Código para nuevos miembros: <b id="cgcod"></b></span></div><button id="bnom" class="sec" style="padding:10px 14px">Cambiar nombre</button></div>
 <div id="perr" class="msg hide"></div>
 <h2><span class="i-uc"></span> Solicitudes pendientes</h2>
 <div id="lpend"></div>
 <h2><span class="i-us"></span> Usuarios</h2>
 <div id="lusu"></div>
+<h2><span class="i-o"></span> Bajas</h2>
+<div id="lbaj"></div>
+<div id="secCong" class="hide"><h2><span class="i-cg"></span> Congregaciones</h2><div id="lcong"></div><button id="bcrear" class="pri" style="width:100%;margin-top:10px">Crear congregación</button></div>
 <div class="btns"><button class="sec back">Volver</button></div>
 </div>
 
 <div id="seccion" class="hide">
 <button class="ib back" aria-label="Volver"><span class="ia"></span></button>
 <h1 id="stit"></h1><p class="sub" id="sacc"></p>
-<div class="aviso">El contenido de esta sección se agregará en los próximos pasos.</div>
-<div id="sedit" class="aviso hide">Tienes acceso de Editor: aquí podrás editar el contenido de esta sección.</div>
+<div id="sedit" class="hide">
+<button id="bedit" class="pri" style="width:100%;margin-top:12px">Editar Programa</button>
+<div id="edbar" class="hide"><div class="aviso">Solo puedes cambiar los nombres de las personas asignadas.</div>
+<div class="fila"><button id="bgua" class="pri">Guardar cambios</button><button id="bcan" class="sec">Cancelar</button></div></div>
+</div>
+<div id="edmsg" class="aviso hide"></div>
+<div id="sarch"></div>
+<div id="sprog" style="margin-top:12px"></div>
 <div id="scom" class="hide">
 <button id="bcom" class="pri" style="margin-top:12px;width:100%">Comentarios</button>
 <div id="fcom" class="hide">
@@ -188,6 +209,54 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <button class="ib back" aria-label="Volver"><span class="ia"></span></button>
 <h1>Notificaciones</h1>
 <div id="nlista"></div>
+</div>
+
+<div id="acuerdo" class="hide">
+<h1 id="actit"></h1>
+<div id="actex" class="actex"></div>
+<div id="acno" class="aviso hide"><b>Si no aceptas, tu cuenta pasará a Publicador con acceso de solo lectura y la congregación deberá designar a otro Coordinador. ¿Confirmas?</b>
+<div class="fila"><button id="acnok" class="danger">Confirmar: no acepto</button><button id="acvol" class="sec">Volver</button></div></div>
+<div id="acerr" class="msg hide"></div>
+<div id="acbtn" class="btns"><button id="acsi" class="pri">Sí, acepto</button><button id="acnn" class="sec">No acepto</button></div>
+</div>
+
+<div id="codigo" class="hide">
+<h1>Tu congregación</h1>
+<p class="sub">Escribe el código que te dio el administrador de tu congregación.</p>
+<label for="cin">Código de la congregación</label>
+<input type="text" id="cin" maxlength="8" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em">
+<div id="cerr2" class="msg hide"></div>
+<div class="btns"><button id="cok2" class="pri">Continuar</button><button id="ccan" class="sec">Cancelar</button></div>
+</div>
+
+<div id="crear" class="hide">
+<button id="vcrear" class="ib bk2" aria-label="Volver"><span class="ia"></span></button>
+<h1>Crear congregación</h1>
+<p class="sub">Cada congregación tiene sus propios administradores, miembros y archivos.</p>
+<label for="cnom">Nombre de la congregación</label><input type="text" id="cnom" maxlength="80" autocomplete="off" placeholder="Solo el nombre, por ejemplo: Norte">
+<label for="cnum">Número de la congregación</label><input type="text" id="cnum" inputmode="numeric" maxlength="8" autocomplete="off">
+<label for="ctel">Celular del Coordinador</label><input type="tel" id="ctel" autocomplete="off">
+<label for="cgm">Gmail del Coordinador</label><input type="email" id="cgm" autocomplete="off" placeholder="coordinador@gmail.com">
+<button id="bgc" class="pri" style="width:100%;margin-top:14px">Crear congregación</button>
+<div id="cgerr" class="msg hide"></div>
+<div id="cgok" class="aviso hide"></div>
+</div>
+
+<div id="nombre" class="hide">
+<button id="vnom" class="ib bk2" aria-label="Volver"><span class="ia"></span></button>
+<h1>Cambiar nombre de la congregación</h1>
+<p class="sub">Nombre actual: <b id="ncur"></b></p>
+<label for="nnew">Nuevo nombre</label>
+<input type="text" id="nnew" maxlength="80" autocomplete="off" placeholder="Solo el nombre, por ejemplo: Razuri">
+<div id="nq" class="aviso hide"><b>¿Está seguro de realizar este cambio?</b>
+<div class="fila"><button id="nsi" class="pri">Sí</button><button id="nno" class="sec">No</button></div></div>
+<div id="nm" class="hide">
+<label for="nmot">Indique el motivo del cambio</label>
+<textarea id="nmot" rows="3" maxlength="300"></textarea>
+<button id="nact" class="pri" style="width:100%;margin-top:12px" disabled>Actualizar</button>
+</div>
+<div id="nerr" class="msg hide"></div>
+<div id="nok" class="aviso hide"></div>
 </div>
 
 <div id="fin" class="fin hide">
@@ -211,6 +280,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 if(typeof CONFIG==="undefined"){ var CONFIG = {congregacion:"",telAdmin:"",apiUrl:"",clientId:""}; }
 var $ = function(i){return document.getElementById(i)};
 var P = {
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/>',
+ gem:'<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+ mapp:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/><path d="M12 7.2c-1.3 0-2.3 1-2.3 2.2 0 1.6 2.3 3.4 2.3 3.4s2.3-1.8 2.3-3.4c0-1.2-1-2.2-2.3-2.2z"/>',
+ calb:'<path d="M8 2v4"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M12 22H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M17.5 15v6"/>',
+ dolly:'<path d="M6 2.5h3l5 15.5"/><path d="M13 18h7"/><rect x="13.5" y="11" width="6" height="7" rx="1"/><rect x="14.5" y="7" width="4" height="4" rx="1"/><circle cx="15.5" cy="21" r="1.5"/>',
+ broom:'<path d="m20 3-7.5 7.5"/><path d="m12.5 10.5 3 3-4.4 5.2a2 2 0 0 1-3 .1l-.9-.9a2 2 0 0 1 .1-3z"/><path d="m9.5 13.5 2.5 2.5"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M7 11v2"/><path d="M6 12h2"/>',
+ tools:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/><path d="m4.5 4.5 5 5"/><path d="M3 3l1.5 1.5"/><path d="m14 14 5.5 5.5"/>',
  chev:'<path d="m9 18 6-6-6-6"/>', back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
@@ -223,7 +299,7 @@ var P = {
  shd:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
  dia:'<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/>',
  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
- mic2:'<path d="m11 7.6-6 8.2a1 1 0 0 0 .1 1.3l.8.8a1 1 0 0 0 1.3.1L15 12"/><path d="M16.5 21.2C15.5 20.5 14.4 20 13 20c-2 0-3.900 2.400-6 2-2.100-.4-2.800-3.400-1.500-4.500"/><circle cx="16" cy="7" r="5"/>',
+ mic2:'<circle cx="15.5" cy="8.5" r="4.5"/><path d="m12.3 11.7-7.8 7.8a1.5 1.5 0 0 0 2 2l7.8-7.8"/>',
  clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
  map:'<path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.66-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.28a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.66 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9l4.55-2.28a2 2 0 0 1 1.8 0z"/><path d="M15 5.76v15"/><path d="M9 3.24v15"/>',
  cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
@@ -236,23 +312,30 @@ var P = {
 };
 function ico(n){ return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'; }
 function ponIco(sel, n){ [].forEach.call(document.querySelectorAll(sel), function(e){ e.innerHTML = ico(n); }); }
-ponIco(".ia","back"); ponIco("#ibell","bell"); ponIco("#ix","x"); ponIco(".i-uc","inbox"); ponIco(".i-us","users"); ponIco(".i-u","user"); ponIco(".i-s","sl"); ponIco(".i-o","out");
+ponIco(".ia","back"); ponIco("#ibell","bell"); ponIco("#ix","x"); ponIco(".i-uc","inbox"); ponIco(".i-f","file"); ponIco(".i-cg","net"); ponIco(".i-us","users"); ponIco(".i-u","user"); ponIco(".i-s","sl"); ponIco(".i-o","out");
 
-var SIC = {"Vida y Ministerio Cristianos":"dia","Reunión Pública":"mic","Acomodadores":"shd","Micrófonos":"mic2","Informes":"clip","Territorios":"map","Programa de Predicación":"cal","Programa de Predicación Pública (Carritos)":"cart","Grupos de servicio":"users","Datos Generales":"id","Preparación para Desastres":"med","Programa de Limpieza":"spk","Tareas de Mantenimiento":"wr","Organigrama":"net"};
+var SIC = {"Vida y Ministerio Cristianos":"gem","Reunión Pública":"mic","Acomodadores":"shd","Micrófonos":"mic2","Informes":"clip","Territorios":"mapp","Programa de Predicación":"calb","Programa de Predicación Pública (Carritos)":"dolly","Grupos de servicio":"users","Datos Generales":"id","Preparación para Desastres":"med","Programa de Limpieza":"broom","Tareas de Mantenimiento":"tools","Organigrama":"net"};
 var SECC = {
   "Reuniones":["Vida y Ministerio Cristianos","Reunión Pública","Acomodadores","Micrófonos"],
   "Servicio":["Informes","Territorios","Programa de Predicación","Programa de Predicación Pública (Carritos)","Grupos de servicio"],
-  "Publicadores":["Datos Generales","Preparación para Desastres"],
-  "Mantenimiento":["Programa de Limpieza","Tareas de Mantenimiento"],
-  "Organigrama":[]
+  "Publicadores":["Datos Generales","Preparación para Desastres","Organigrama"],
+  "Mantenimiento":["Programa de Limpieza","Tareas de Mantenimiento"]
 };
 var ROLES = ["Coordinador","Secretario","Superintendente de Servicio","Anciano","Siervo Ministerial","Publicador"];
 var VISTAS = ["Todos","Personalizado"];
 var ACCESOS = ["Editor","Lector","Lector y Comentarios"];
+var correoReg = "", codigoReg = "", consNombre = "", consTel = "";
 var tok = "", perfil = null, datos = null, fotos = {}, secActual = "";
 
-$("cn0").textContent = CONFIG.congregacion;
-$("cn1").textContent = CONFIG.congregacion;
+var nombreCong = CONFIG.congregacion;
+function setNombre(n){
+  nombreCong = n;
+  $("cn1").textContent = n; $("cgadm").textContent = n;
+  $("cgn").textContent = "Congregación " + n;
+}
+setNombre(CONFIG.congregacion);
+$("cn0").textContent = CONFIG.appNombre || CONFIG.congregacion;
+$("lema").textContent = CONFIG.lema || "";
 $("tel1").textContent = CONFIG.telAdmin;
 function aviso(t){ $("aviso").textContent = t; $("aviso").classList.remove("hide"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
@@ -263,8 +346,8 @@ function pintarAv(el, foto, ini){ el.style.backgroundImage = foto ? 'url("'+foto
 function resumen(rol, vis, acc, adm){ return [rol||adm, String(vis||"").split(":")[0], acc].filter(Boolean).join(" • "); }
 
 function ver(id){
-  ["home","form","fin","app","admin","seccion","notif","perfil"].forEach(function(i){ $(i).classList.toggle("hide", i!==id); });
-  document.body.classList.toggle("oro", id==="home" || id==="form" || id==="fin");
+  ["home","form","fin","app","admin","seccion","notif","perfil","nombre","codigo","crear","acuerdo"].forEach(function(i){ $(i).classList.toggle("hide", i!==id); });
+  document.body.classList.toggle("oro", id==="home" || id==="form" || id==="fin" || id==="codigo");
   menu(false); window.scrollTo(0,0);
 }
 function menu(abrir){ $("drw").classList.toggle("open", abrir); $("ovl").classList.toggle("hide", !abrir); }
@@ -282,11 +365,19 @@ function pedirGoogle(cb){
   s.onload = go; s.onerror = function(){ aviso("Sin conexión: no se pudo cargar Google."); };
   document.head.appendChild(s);
 }
-function api(d){
+var LECTURAS = {sesion:1, listar:1, perfil:1, foto:1, notificaciones:1};
+function api(d, reint){
   d.token = tok;
   return fetch(CONFIG.apiUrl, {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(d)})
-    .then(function(r){ return r.json(); })
-    .then(function(j){
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var j;
+      try { j = JSON.parse(t); }
+      catch(e){
+        if(!reint && LECTURAS[d.accion]) return api(d, true);
+        console.error("Respuesta no válida del servidor:", t.slice(0,200));
+        throw new Error("El servidor no respondió correctamente. Inténtalo de nuevo en unos segundos.");
+      }
       if(!j.ok){ if(j.error==="sesion") salirSesion(); throw new Error(j.error==="sesion" ? "Sesión vencida, inicia sesión de nuevo" : (j.error||"Error")); }
       return j;
     });
@@ -297,13 +388,22 @@ $("olv").addEventListener("click", function(){ aviso("Comuníquese con el Secret
 $("ini").addEventListener("click", function(){
   pedirGoogle(function(){
     api({accion:"sesion", conFoto:true}).then(function(j){
-      if(j.estado==="Aprobado") return mostrarApp(j.perfil);
+      if(j.estado==="Aprobado"){ if(j.congregacion) setNombre(j.congregacion); return j.acuerdo ? mostrarAcuerdo(j.acuerdo) : mostrarApp(j.perfil); }
       if(j.estado==="Pendiente") aviso("Tu solicitud está pendiente de aprobación.");
       else if(j.estado==="Denegado") aviso("Tu solicitud fue denegada."+(j.motivo ? " Motivo: "+j.motivo+"." : "")+" Puedes volver a registrarte.");
+      else if(j.estado==="Baja") aviso("Tu acceso fue dado de baja. Si crees que es un error, comunícate con el administrador de tu congregación.");
       else aviso("Este correo aún no está registrado. Usa «Registrarse».");
     }).catch(function(e){ aviso("Error: "+e.message); });
   });
 });
+function irAForm(){ $("mail").value = correoReg; $("mail").readOnly = true; ver("form"); actualizar(); }
+function validarCodigo(cod){
+  return api({accion:"codigo", codigo:cod}).then(function(j){
+    codigoReg = cod; consNombre = j.nombre; consTel = j.tel;
+    $("cn1").textContent = j.nombre; $("tel1").textContent = j.tel;
+    irAForm();
+  });
+}
 $("irreg").addEventListener("click", function(){
   if(!CONFIG.clientId){ ver("form"); return; } // modo prueba
   pedirGoogle(function(){
@@ -312,10 +412,36 @@ $("irreg").addEventListener("click", function(){
         aviso(j.estado==="Pendiente" ? "Ya enviaste tu solicitud; está pendiente de aprobación." : "Ya estás registrado. Usa «Iniciar sesión usando Gmail».");
         return;
       }
-      $("mail").value = j.correo; $("mail").readOnly = true; ver("form"); actualizar();
+      correoReg = j.correo;
+      if(j.esPropietario) return validarCodigo("");
+      $("cin").value = ""; $("cerr2").classList.add("hide"); ver("codigo");
     }).catch(function(e){ aviso("Error: "+e.message); });
   });
 });
+$("cok2").addEventListener("click", function(){
+  var c = $("cin").value.trim().toUpperCase();
+  if(!c){ $("cerr2").textContent = "Escribe el código de tu congregación."; $("cerr2").classList.remove("hide"); return; }
+  $("cerr2").classList.add("hide");
+  validarCodigo(c).catch(function(e){ $("cerr2").textContent = e.message; $("cerr2").classList.remove("hide"); });
+});
+$("ccan").addEventListener("click", salirSesion);
+
+/* ---------- Acuerdo de uso del Coordinador ---------- */
+function mostrarAcuerdo(a){
+  $("actit").textContent = a.titulo; $("actex").textContent = a.texto;
+  $("acno").classList.add("hide"); $("acbtn").classList.remove("hide"); $("acerr").classList.add("hide");
+  ver("acuerdo");
+}
+function resolverAcuerdo(acepta){
+  $("acerr").classList.add("hide");
+  api({accion:"acuerdo", acepta:acepta}).then(function(){ return api({accion:"sesion", conFoto:true}); })
+    .then(function(j){ if(j.congregacion) setNombre(j.congregacion); mostrarApp(j.perfil); })
+    .catch(function(e){ $("acerr").textContent = e.message; $("acerr").classList.remove("hide"); });
+}
+$("acsi").addEventListener("click", function(){ resolverAcuerdo(true); });
+$("acnn").addEventListener("click", function(){ $("acbtn").classList.add("hide"); $("acno").classList.remove("hide"); });
+$("acvol").addEventListener("click", function(){ $("acno").classList.add("hide"); $("acbtn").classList.remove("hide"); });
+$("acnok").addEventListener("click", function(){ resolverAcuerdo(false); });
 
 /* ---------- Pantalla principal ---------- */
 function badge(){ var n = perfil ? perfil.noLeidas : 0; $("nbadge").textContent = n; $("nbadge").classList.toggle("hide", !n); }
@@ -365,12 +491,170 @@ function abrirSeccion(n){
   secActual = n;
   $("stit").textContent = n;
   $("sacc").textContent = "Tu acceso: " + perfil.acceso;
-  $("sedit").classList.toggle("hide", perfil.acceso!=="Editor");
+  $("sedit").classList.toggle("hide", perfil.acceso!=="Editor"); salirEdicion();
   $("scom").classList.toggle("hide", perfil.acceso!=="Lector y Comentarios");
   ["fcom","cerr","cok"].forEach(function(i){ $(i).classList.add("hide"); });
   $("tcom").value = "";
+  cargarProg();
   ver("seccion");
 }
+var prog = [];
+/* Lector del programa «Vida y Ministerio Cristianos» (PDF generado desde Excel). Usa la posición de cada texto. */
+function parsearVyM(items){
+  var MESN = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  function sin(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace("setiembre","septiembre"); }
+  function mesIdx(s){ return MESN.indexOf(sin(s)); }
+  var it = items.filter(function(i){ return String(i.s).trim(); }).sort(function(a,b){ return a.y-b.y || a.x-b.x; });
+  var lines = [], cur = null;
+  it.forEach(function(i){ if(!cur || i.y-cur.y > 3){ cur = {y:i.y, it:[]}; lines.push(cur); } cur.it.push(i); });
+  lines.forEach(function(l){
+    l.it.sort(function(a,b){ return a.x-b.x; });
+    l.c = [];
+    l.it.forEach(function(i){
+      var t = String(i.s).replace(/\s+/g," ").trim(), p = l.c[l.c.length-1];
+      if(p && i.x - p.x1 < 6){ p.t += " " + t; p.x1 = i.x + i.w; } else l.c.push({x:i.x, x1:i.x+i.w, t:t});
+    });
+    l.c.forEach(function(c){ c.t = c.t.replace(/^[●•♫\s]+/,"").trim(); });
+    l.txt = l.c.map(function(c){ return c.t; }).join(" ");
+  });
+  var todo = lines.map(function(l){ return l.txt; }).join(" ");
+  if(!/PROGRAMA PARA LA REUNI[ÓO]N VIDA Y MINISTERIO/i.test(todo)) return {ok:false, error:"Este PDF no parece un programa de Vida y Ministerio Cristianos."};
+  var mM = /\bMES\s+([A-ZÁÉÍÓÚÑ]+)/.exec(todo), mA = /\bA[ÑN]O\s+(\d{4})/.exec(todo), mD = /REUNI[ÓO]N\s+(LUNES|MARTES|MI[ÉE]RCOLES|JUEVES|VIERNES|S[ÁA]BADO|DOMINGO)/i.exec(todo);
+  if(!mM || !mA || mesIdx(mM[1]) < 0) return {ok:false, error:"No se encontró el mes y el año en el encabezado del PDF."};
+  var mesH = mesIdx(mM[1]), anioH = Number(mA[1]);
+  var DIAS = ["domingo","lunes","martes","miercoles","jueves","viernes","sabado"], dsem = mD ? DIAS.indexOf(sin(mD[1])) : -1;
+  var rows = [], semana = null, band = "t", hdr = null, n = 0;
+  function pad(x){ return (x<10?"0":"")+x; }
+  function fechaReunion(m){
+    if(dsem < 0) return "";
+    var s = Number(m[1]), mes = mesIdx(m[2] || m[4]); if(mes < 0) return "";
+    var a = anioH, d = mes - mesH; if(d > 6) a--; else if(d < -6) a++;
+    var f = new Date(a, mes, s); f.setDate(f.getDate() + ((dsem - f.getDay() + 7) % 7));
+    return pad(f.getDate())+"/"+pad(f.getMonth()+1)+"/"+f.getFullYear();
+  }
+  function add(resp, det, asg, ed){
+    asg = String(asg||"").trim(); if(asg === "-") asg = "";
+    rows.push({periodo:semana.periodo, fecha:semana.fecha, resp:resp, detalle:det||"", asignado:asg, editable:ed});
+  }
+  function zona(l, x0, x1){ return l.c.filter(function(c){ return c.x >= x0 && c.x < x1; }).map(function(c){ return c.t; }).join(" ").trim(); }
+  var BAND = {t:"Tesoros de la Biblia", m:"Seamos mejores maestros", v:"Nuestra Vida Cristiana"};
+  lines.forEach(function(l){
+    var first = l.c[0] ? l.c[0].t : "";
+    var dm = /(\d{1,2})(?:\s+de\s+([a-záéíóúñ]+))?\s+al\s+(\d{1,2})\s+de\s+([a-záéíóúñ]+)/i.exec(first);
+    if(dm && !/minutos/i.test(first) && l.c[0].x < 200){
+      var ref = l.c.filter(function(c){ return c.x >= 195; }).map(function(c){ return c.t; }).join(" ");
+      semana = {periodo: dm[0] + (ref ? " · " + ref : ""), fecha: fechaReunion(dm)}; band = "t"; hdr = null; n++; return;
+    }
+    if(!semana) return;
+    var ti = l.c.filter(function(c){ return /^Titular$/i.test(c.t); })[0], ay = l.c.filter(function(c){ return /^Ayudante$/i.test(c.t); })[0];
+    if(ti && ay){ hdr = {t:(ti.x+ti.x1)/2, a:(ay.x+ay.x1)/2}; band = "m"; return; }
+    var canc = /Canci[óo]n:?\s*(\d+)/i.exec(l.c.filter(function(c){ return c.x >= 490; }).map(function(c){ return c.t; }).join(" "));
+    var izq = l.c.filter(function(c){ return c.x < 490; });
+    var im = /^(\d+)\.\s+(.+?)\s*\((\d+)\s*min/i.exec(first), lb = /^Lector:?$/i.test(first) || l.c.some(function(c){ return c.x >= 360 && c.x < 490 && /^Lector:?$/i.test(c.t); });
+    if(im){
+      var tit = im[1] + ". " + im[2], det = BAND[band] + " · " + im[3] + " min", nm = l.c.slice(1);
+      if(band === "m" && hdr){
+        var T = [], A = [];
+        nm.forEach(function(c){ var m = (c.x+c.x1)/2; (Math.abs(m-hdr.t) <= Math.abs(m-hdr.a) ? T : A).push(c.t); });
+        add(tit + " — Titular", det, T.join(" "), true);
+        if(A.join(" ").trim() !== "-") add(tit + " — Ayudante", det, A.join(" "), true);
+      } else add(tit, det, nm.map(function(c){ return c.t; }).join(" "), true);
+    } else if(lb){
+      var li = l.c.map(function(c){ return /^Lector:?$/i.test(c.t); }).indexOf(true);
+      add("Lector", "Estudio bíblico de la congregación", l.c.slice(li+1).map(function(c){ return c.t; }).join(" "), true);
+    } else if(/^Presidente/i.test(first)) add("Presidente", "", zona(l,110,490), true);
+    else if(/^Oraci[óo]n inicial/i.test(first)) add("Oración inicial", "", zona(l,110,490), true);
+    else if(/^Oraci[óo]n final/i.test(first)) add("Oración final", "", zona(l,110,490), true);
+    else if(/^Palabras de introd/i.test(first)) add("Palabras de introducción", "1 min", "", false);
+    else if(/^Palabras de conclusi/i.test(first)) add("Palabras de conclusión", "3 min", "", false);
+    else if(canc && !izq.length) band = "v";
+    if(canc) add("Canción", canc[1], "", false);
+  });
+  if(!n || rows.length < 5) return {ok:false, error:"No se pudo leer el programa: el formato del PDF no es el esperado."};
+  return {ok:true, mes:mesH, anio:anioH, filas:rows};
+}
+
+/* ---------- Cargar el PDF de un programa (se lee en el navegador y se recrea en la app) ---------- */
+function cargarPdfJs(cb){
+  if(window.pdfjsLib) return cb();
+  var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  s.onload = function(){ pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; cb(); };
+  s.onerror = function(){ cb(new Error("No se pudo cargar el lector de PDF. Revisa tu conexión.")); };
+  document.head.appendChild(s);
+}
+function leerPdf(u8){
+  return pdfjsLib.getDocument({data:u8}).promise.then(function(doc){
+    var items = [], seq = Promise.resolve();
+    for(var n=1; n<=doc.numPages; n++) (function(n){
+      seq = seq.then(function(){ return doc.getPage(n); }).then(function(p){
+        var vp = p.getViewport({scale:1});
+        return p.getTextContent().then(function(tc){
+          tc.items.forEach(function(i){ items.push({s:i.str, x:i.transform[4], y:vp.height-i.transform[5]+(n-1)*2000, w:i.width}); });
+        });
+      });
+    })(n);
+    return seq.then(function(){ return items; });
+  });
+}
+$("sarch").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-imp]"); if(!b) return;
+  var msg = function(t){ var m = $("impmsg"); if(m){ m.textContent = t; m.classList.remove("hide"); } };
+  if(secActual !== "Vida y Ministerio Cristianos"){ msg("Por ahora solo se puede cargar el programa de Vida y Ministerio Cristianos."); return; }
+  b.disabled = true; msg("Leyendo el programa…");
+  cargarPdfJs(function(err){
+    if(err){ msg(err.message); b.disabled = false; return; }
+    api({accion:"pdfArchivo", id:b.dataset.imp}).then(function(j){
+      var bin = atob(j.b64), u8 = new Uint8Array(bin.length);
+      for(var i=0; i<bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return leerPdf(u8);
+    }).then(function(items){
+      var r = parsearVyM(items); if(!r.ok) throw new Error(r.error); return r;
+    }).then(function(r){
+      return api({accion:"importarProg", seccion:secActual, id:b.dataset.imp, mes:r.mes, anio:r.anio, filas:r.filas});
+    }).then(function(j){
+      cargarProg(); $("edmsg").textContent = "Programa cargado ("+j.filas+" filas). Ya puedes editar los nombres."; $("edmsg").classList.remove("hide");
+    }).catch(function(e){ msg(e.message); b.disabled = false; });
+  });
+});
+function salirEdicion(){ $("bedit").classList.remove("hide"); $("edbar").classList.add("hide"); $("edmsg").classList.add("hide"); }
+function pintarProg(ed){
+  if(!prog.length){ $("sprog").innerHTML = '<div class="vac">'+ico("inbox")+' Aún no hay un programa cargado en esta sección</div>'; return; }
+  var grupos = [], idx = {};
+  prog.forEach(function(r){ if(idx[r.periodo]===undefined){ idx[r.periodo] = grupos.length; grupos.push({p:r.periodo, f:[]}); } grupos[idx[r.periodo]].f.push(r); });
+  $("sprog").innerHTML = grupos.map(function(g){
+    return '<div class="uc"><div class="ph">'+esc(g.p)+'</div>'+g.f.map(function(r){
+      var izq = '<div class="pm">'+(r.fecha ? '<span class="pf">'+esc(r.fecha)+'</span>' : '')+'<b>'+esc(r.resp)+'</b>'+(r.detalle ? '<span class="sub">'+esc(r.detalle)+'</span>' : '')+'</div>';
+      var der = (ed && r.editable) ? '<input type="text" class="asg" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'" value="'+esc(r.asignado)+'" maxlength="80" placeholder="Nombre de la persona">' : '<div class="pa">'+(r.editable ? esc(r.asignado||"—") : "")+'</div>';
+      return '<div class="pr'+(ed ? ' ed' : '')+'">'+izq+der+'</div>';
+    }).join("")+'</div>';
+  }).join("");
+}
+function cargarProg(){
+  $("sarch").innerHTML = "";
+  api({accion:"archivos", seccion:secActual}).then(function(j){
+    var t = j.items.length ? '<div class="sub" style="margin-top:10px">Meses disponibles: '+j.items.map(function(x){ return esc(x.mes+" "+x.anio)+(x.estado==="Pendiente de importar" ? " (por cargar)" : ""); }).join(" · ")+'</div>' : "";
+    if(j.puedeImportar) j.items.forEach(function(x){
+      if(x.id) t += '<button class="pri" style="width:100%;margin-top:8px" data-imp="'+esc(x.id)+'">Cargar programa de '+esc(x.mes+" "+x.anio)+'</button>';
+    });
+    $("sarch").innerHTML = t + '<div id="impmsg" class="aviso hide"></div>';
+  }).catch(function(){});
+  $("sprog").innerHTML = '<p class="sub">Cargando…</p>';
+  api({accion:"programa", seccion:secActual}).then(function(j){ prog = j.items; pintarProg(false); })
+    .catch(function(e){ $("sprog").innerHTML = '<p class="msg">'+esc(e.message)+'</p>'; });
+}
+$("bedit").addEventListener("click", function(){ $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); });
+$("bcan").addEventListener("click", function(){ salirEdicion(); pintarProg(false); });
+$("bgua").addEventListener("click", function(){
+  var cambios = [].filter.call(document.querySelectorAll("#sprog input.asg"), function(i){ return i.value.trim() !== i.dataset.o; })
+    .map(function(i){ return {id:i.dataset.id, asignado:i.value}; });
+  if(!cambios.length){ $("edmsg").textContent = "No hay cambios por guardar."; $("edmsg").classList.remove("hide"); return; }
+  $("bgua").disabled = true;
+  api({accion:"editarProg", seccion:secActual, cambios:cambios}).then(function(j){
+    salirEdicion(); cargarProg();
+    $("edmsg").textContent = j.cambios ? "Se guardaron "+j.cambios+(j.cambios===1 ? " cambio." : " cambios.") : "No hubo cambios."; $("edmsg").classList.remove("hide");
+  }).catch(function(e){ $("edmsg").textContent = e.message; $("edmsg").classList.remove("hide"); })
+  .then(function(){ $("bgua").disabled = false; });
+});
 $("bcom").addEventListener("click", function(){ $("fcom").classList.remove("hide"); $("cok").classList.add("hide"); });
 $("ccom").addEventListener("click", function(){ $("fcom").classList.add("hide"); });
 $("ecom").addEventListener("click", function(){
@@ -399,11 +683,11 @@ setInterval(function(){
   if(tok && perfil && !$("app").classList.contains("hide")){
     api({accion:"sesion"}).then(function(j){ if(j.perfil){ perfil.noLeidas = j.perfil.noLeidas; badge(); } }).catch(function(){});
   }
-}, 120000);
+}, 60000);
 
 /* ---------- Panel de administrador ---------- */
 function errP(e){ $("perr").textContent = e.message; $("perr").classList.remove("hide"); }
-function cargar(){ $("perr").classList.add("hide"); api({accion:"listar"}).then(function(j){ datos = j; pintar(j); cargarFotos(); }).catch(errP); }
+function cargar(){ $("perr").classList.add("hide"); api({accion:"listar"}).then(function(j){ datos = j; pintar(j); cargarFotos(); if(j.esPropietario) cargarCongs(); }).catch(errP); }
 function enviar(d){ $("perr").classList.add("hide"); api(d).then(cargar).catch(errP); }
 function tarjeta(u, pend, j){
   var h = '<div class="uc" data-id="'+esc(u.id)+'"><div class="uh"><span class="av l" data-f="'+esc(u.id)+'">'+esc(iniciales(u.nombres,u.apellidos))+'</span><div><div class="n">'+esc(u.nombres+" "+u.apellidos)+
@@ -411,18 +695,25 @@ function tarjeta(u, pend, j){
     (pend ? esc(u.celular+" · "+u.fecha) : esc(resumen(u.rol, u.vistas, u.acceso, ""))) +'</div></div></div>';
   if(pend) h += '<div class="fila"><button class="pri" data-a="ok">Aceptar</button><button class="sec" data-a="no">Denegar</button></div>';
   else if(u.adm!=="Propietario"){
-    var b = "";
-    if(!u.adm || j.soyPropietario) b += '<button class="sec" data-a="ed">'+ico("pen")+' Editar</button>';
-    if(j.soyPropietario) b += '<button class="pri" data-a="adm" data-v="'+(u.adm?0:1)+'">'+ico("shp")+' '+(u.adm?"Quitar administrador":"Hacer administrador")+'</button>';
-    if(b) h += '<div class="fila">'+b+'</div>';
+    var ed = !u.adm || j.puedeNombrar, esYo = u.id===j.yo, b1 = "";
+    if(ed) b1 += '<button class="sec" data-a="ed">'+ico("pen")+' Editar</button>';
+    if(ed && !esYo) b1 += '<button class="danger" data-a="baja">'+ico("out")+' Dar de baja</button>';
+    if(b1) h += '<div class="fila">'+b1+'</div>';
+    if(j.puedeNombrar && !esYo) h += '<div class="fila"><button class="pri" data-a="adm" data-v="'+(u.adm?0:1)+'">'+ico("shp")+' '+(u.adm?"Quitar administrador":"Hacer administrador")+'</button></div>';
   }
   return h + '<div class="ext"></div></div>';
 }
 function pintar(j){
+  setNombre(j.nombreCong); $("cgcod").textContent = j.codigo;
+  $("secCong").classList.toggle("hide", !j.esPropietario);
   $("cn").textContent = j.admins+" / "+j.maxAdmins+" administradores";
   $("barf").style.width = Math.min(100, 100*j.admins/j.maxAdmins)+"%";
   $("lpend").innerHTML = j.pendientes.length ? j.pendientes.map(function(u){ return tarjeta(u,true,j); }).join("") : '<div class="vac">'+ico("inbox")+' No hay solicitudes pendientes</div>';
   $("lusu").innerHTML = j.usuarios.map(function(u){ return tarjeta(u,false,j); }).join("");
+  $("lbaj").innerHTML = (j.bajas||[]).length ? j.bajas.map(function(u){
+    return '<div class="uc" data-id="'+esc(u.id)+'"><div class="uh"><span class="av l" data-f="'+esc(u.id)+'">'+esc(iniciales(u.nombres,u.apellidos))+'</span><div><div class="n">'+esc(u.nombres+" "+u.apellidos)+'</div><div class="sub">Motivo: '+esc(u.motivo)+'</div></div></div>'+
+      '<div class="fila"><button class="pri" data-a="rea">Reactivar</button></div><div class="ext"></div></div>';
+  }).join("") : '<div class="vac">'+ico("inbox")+' No hay usuarios dados de baja</div>';
 }
 function checks(sel){
   var h = "";
@@ -433,12 +724,15 @@ function checks(sel){
   return h;
 }
 function formPerm(u, act, txt){
-  var vs = String((u&&u.vistas)||"Todos"), pers = vs.indexOf("Personalizado")===0;
+  var df = (datos && datos.defecto) || {};
+  var rolSel = u ? u.rol : df.rol, accSel = u ? u.acceso : df.acceso;
+  var vs = String(u ? u.vistas : (df.vistas || "Todos")), pers = vs.indexOf("Personalizado")===0;
   var sel = pers ? vs.substring(vs.indexOf(":")+2).split(" | ") : [];
-  return '<label>Rol</label><select class="rol">'+opts(ROLES, u&&u.rol, true)+'</select>'+
+  var roles = ROLES.filter(function(r){ return r!=="Coordinador" || rolSel==="Coordinador"; });
+  return '<label>Rol</label><select class="rol">'+opts(roles, rolSel)+'</select>'+
     '<label>Vistas</label><select class="vis">'+opts(VISTAS, pers?"Personalizado":"Todos")+'</select>'+
     '<div class="chk'+(pers?'':' hide')+'">'+checks(sel)+'</div>'+
-    '<label>Acceso</label><select class="acc">'+opts(ACCESOS, u&&u.acceso, true)+'</select>'+
+    '<label>Acceso</label><select class="acc">'+opts(ACCESOS, accSel)+'</select>'+
     '<div class="fila"><button class="pri" data-a="'+act+'">'+txt+'</button><button class="sec" data-a="cx">Cancelar</button></div>';
 }
 function accion(e){
@@ -448,6 +742,13 @@ function accion(e){
   if(a==="ok") ext.innerHTML = formPerm(null, "okc", "Aceptar");
   else if(a==="ed") ext.innerHTML = formPerm(u, "edc", "Guardar");
   else if(a==="no") ext.innerHTML = '<label>Motivo (se enviará al solicitante)</label><textarea class="mot" rows="3"></textarea><div class="fila"><button class="pri" data-a="noc">Enviar</button><button class="sec" data-a="cx">Cancelar</button></div>';
+  else if(a==="baja") ext.innerHTML = '<div class="aviso"><b>¿Está seguro de que quiere dar de baja al usuario seleccionado?</b><div class="fila"><button class="pri" data-a="bsi">Sí</button><button class="sec" data-a="cx">No</button></div></div>';
+  else if(a==="bsi") ext.innerHTML = '<label>Indique el motivo de la baja</label><textarea class="mot motb" rows="3"></textarea><div class="fila"><button class="danger" data-a="bok" disabled>Dar de baja</button><button class="sec" data-a="cx">Cancelar</button></div>';
+  else if(a==="rea") ext.innerHTML = '<label>Reactivar en</label><select class="dest"><option value="">Esta congregación ('+esc(nombreCong)+')</option>'+
+    (datos.afiliadas||[]).map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.nombre)+' · N.º '+esc(c.numero||"—")+'</option>'; }).join("")+
+    '</select><div class="fila"><button class="pri" data-a="rok">Reactivar</button><button class="sec" data-a="cx">Cancelar</button></div>';
+  else if(a==="rok") enviar({accion:"reactivar", id:id, congregacion:it.querySelector(".dest").value});
+  else if(a==="bok") enviar({accion:"baja", id:id, motivo:it.querySelector(".mot").value});
   else if(a==="cx") ext.innerHTML = "";
   else if(a==="okc" || a==="edc"){
     var sel = [].map.call(it.querySelectorAll(".chk input:checked"), function(c){ return c.value; });
@@ -458,7 +759,42 @@ function accion(e){
   else if(a==="adm") enviar({accion:"admin", id:id, valor:b.dataset.v==="1"});
 }
 function chg(e){ if(e.target.classList.contains("vis")) e.target.closest(".uc").querySelector(".chk").classList.toggle("hide", e.target.value!=="Personalizado"); }
-["lpend","lusu"].forEach(function(i){ $(i).addEventListener("click", accion); $(i).addEventListener("change", chg); });
+["lpend","lusu","lbaj"].forEach(function(i){
+  $(i).addEventListener("click", accion); $(i).addEventListener("change", chg);
+  $(i).addEventListener("input", function(e){
+    if(e.target.classList.contains("motb")) e.target.closest(".uc").querySelector('[data-a="bok"]').disabled = e.target.value.trim().length < 3;
+  });
+});
+function cargarCongs(){
+  api({accion:"congs"}).then(function(j){
+    $("lcong").innerHTML = j.items.map(function(c){
+      return '<div class="uc" data-id="'+esc(c.id)+'"><b>'+esc(c.nombre)+'</b> · N.º '+esc(c.numero||"—")+'<div class="sub">Código: '+esc(c.codigo)+' · '+c.miembros+(c.miembros===1 ? ' miembro' : ' miembros')+'</div>'+
+        '<div class="sub">Coordinador: '+esc(c.coordinador||"aún no se registra")+(c.acuerdo ? ' · Acuerdo: '+esc(c.acuerdo) : '')+'</div>'+
+        '<div class="fila"><a class="btnlnk" href="https://docs.google.com/spreadsheets/d/'+esc(c.hoja)+'" target="_blank" rel="noopener">'+ico("file")+' Hoja de datos</a>'+
+        '<a class="btnlnk" href="https://drive.google.com/drive/folders/'+esc(c.carpeta)+'" target="_blank" rel="noopener">'+ico("file")+' Carpeta</a></div>'+
+        '<div class="fila"><button class="sec" data-a="coord">'+ico("users")+' Cambiar coordinador</button></div><div class="ext"></div></div>';
+    }).join("");
+  }).catch(errP);
+}
+$("lcong").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b || !b.dataset.a) return;
+  var it = b.closest(".uc"), ext = it.querySelector(".ext"), a = b.dataset.a;
+  if(a==="coord") ext.innerHTML = '<div class="aviso">El Coordinador actual dejará de serlo y perderá el acceso a la hoja y a la carpeta. El nuevo Coordinador deberá aceptar el acuerdo de uso.</div><label>Gmail del nuevo Coordinador</label><input type="email" class="cgm2" placeholder="coordinador@gmail.com"><div class="fila"><button class="pri" data-a="coordok">Cambiar</button><button class="sec" data-a="cx">Cancelar</button></div>';
+  else if(a==="cx") ext.innerHTML = "";
+  else if(a==="coordok") enviar({accion:"cambiarCoord", id:it.dataset.id, gmail:it.querySelector(".cgm2").value.trim(), enlace:location.origin+location.pathname});
+});
+$("bcrear").addEventListener("click", function(){
+  ["cnom","cnum","ctel","cgm"].forEach(function(i){ $(i).value = ""; });
+  $("cgerr").classList.add("hide"); $("cgok").classList.add("hide"); $("bgc").disabled = false; ver("crear");
+});
+$("vcrear").addEventListener("click", function(){ ver("admin"); cargar(); });
+$("bgc").addEventListener("click", function(){
+  $("cgerr").classList.add("hide"); $("bgc").disabled = true;
+  api({accion:"crearCong", nombre:$("cnom").value.trim(), numero:$("cnum").value.trim(), tel:$("ctel").value.trim(), gmail:$("cgm").value.trim(), enlace:location.origin+location.pathname}).then(function(j){
+    $("cgok").innerHTML = 'Congregación <b>'+esc(j.nombre)+'</b> creada.<br>Código para sus miembros: <b>'+esc(j.codigo)+'</b><br>Se envió un correo al Coordinador con las instrucciones.';
+    $("cgok").classList.remove("hide");
+  }).catch(function(e){ $("cgerr").textContent = e.message; $("cgerr").classList.remove("hide"); $("bgc").disabled = false; });
+});
 
 var colaF = [], cargandoF = false;
 function aplicaFoto(id){ [].forEach.call(document.querySelectorAll('#admin .av[data-f="'+id+'"]'), function(el){ if(fotos[id]){ el.style.backgroundImage = 'url("'+fotos[id]+'")'; el.textContent = ""; } }); }
@@ -478,12 +814,41 @@ function sigF(){
     .then(function(){ cargandoF = false; aplicaFoto(id); sigF(); });
 }
 
+/* ---------- Cambiar nombre de la congregación ---------- */
+function resetNombre(){
+  $("ncur").textContent = nombreCong; $("nnew").value = ""; $("nnew").readOnly = false; $("nmot").value = "";
+  ["nq","nm","nerr","nok"].forEach(function(i){ $(i).classList.add("hide"); });
+  $("nact").disabled = true;
+}
+$("bnom").addEventListener("click", function(){ resetNombre(); ver("nombre"); });
+$("vnom").addEventListener("click", function(){ ver("admin"); });
+$("nnew").addEventListener("input", function(){ $("nq").classList.add("hide"); $("nerr").classList.add("hide"); });
+$("nnew").addEventListener("change", function(){
+  var v = $("nnew").value.replace(/^\s*congregaci[oó]n\s+/i,"").trim();
+  $("nnew").value = v;
+  if(!v || $("nnew").readOnly) return;
+  if(v === nombreCong){ $("nerr").textContent = "El nombre es igual al actual."; $("nerr").classList.remove("hide"); return; }
+  $("nq").classList.remove("hide");
+});
+$("nno").addEventListener("click", function(){ resetNombre(); ver("app"); });
+$("nsi").addEventListener("click", function(){
+  $("nq").classList.add("hide"); $("nnew").readOnly = true; $("nm").classList.remove("hide"); $("nmot").focus();
+});
+$("nmot").addEventListener("input", function(){ $("nact").disabled = $("nmot").value.trim().length < 3; });
+$("nact").addEventListener("click", function(){
+  $("nact").disabled = true; $("nerr").classList.add("hide");
+  api({accion:"renombrar", nombre:$("nnew").value.trim(), motivo:$("nmot").value.trim()}).then(function(j){
+    setNombre(j.nombre); $("ncur").textContent = j.nombre; $("nm").classList.add("hide");
+    $("nok").textContent = "El cambio de nombre de la congregación se ha realizado con éxito."; $("nok").classList.remove("hide");
+  }).catch(function(e){ $("nerr").textContent = e.message; $("nerr").classList.remove("hide"); $("nact").disabled = false; });
+});
+
 /* ---------- Registro ---------- */
 var fotoData = "";
-var CONSENT_TXT = "Aceptó el tratamiento de datos personales por la Congregación " + CONFIG.congregacion +
+function consentTxt(){ return "Aceptó el tratamiento de datos personales por la Congregación " + (consNombre||nombreCong) +
   " para: llevar un registro de sus miembros, coordinar su participación en el programa de educación bíblica gratuita, brindar soporte espiritual y contactarle cuando se requiera. " +
   "Los datos se conservan mientras mantenga su vínculo con la congregación o hasta que solicite su cancelación. " +
-  "Puede acceder, rectificar, cancelar u oponerse al tratamiento, o revocar el consentimiento llamando al " + CONFIG.telAdmin + ".";
+  "Puede acceder, rectificar, cancelar u oponerse al tratamiento, o revocar el consentimiento llamando al " + (consTel||CONFIG.telAdmin) + "."; }
 function esMenor(v){
   if(!v) return false;
   var n = new Date(v + "T00:00:00"), h = new Date();
@@ -507,8 +872,11 @@ function actualizar(){
 ["nom","ape","fn","cel","mail"].forEach(function(i){ $(i).addEventListener("input", actualizar); });
 [].forEach.call(document.querySelectorAll('input[name=ok]'), function(r){ r.addEventListener("change", actualizar); });
 $("foto").addEventListener("change", function(e){
-  var f = e.target.files[0]; if(!f) return;
+  var f = e.target.files[0]; fotoData = ""; $("prev").style.backgroundImage = ""; $("fotoerr").classList.add("hide");
+  if(!f) return;
+  if(!/\.(jpe?g|png|webp|heic)$/i.test(f.name) || f.size > 1048576){ e.target.value = ""; $("fotoerr").classList.remove("hide"); return; }
   var img = new Image(), fr = new FileReader();
+  img.onerror = function(){ e.target.value = ""; fotoData = ""; $("fotoerr").classList.remove("hide"); };
   fr.onload = function(){ img.src = fr.result; };
   img.onload = function(){
     var c = document.createElement("canvas"), s = 200; c.width = c.height = s;
@@ -525,7 +893,7 @@ $("reg").addEventListener("click", function(){
     accion:"registrar", nombres:$("nom").value.trim(), apellidos:$("ape").value.trim(),
     nacimiento:$("fn").value, celular:$("cel").value.trim(),
     correo:$("mail").value.trim().toLowerCase(), foto:fotoData,
-    consentimiento:"Sí", consentimientoTexto:CONSENT_TXT, fechaConsentimiento:new Date().toISOString()
+    consentimiento:"Sí", codigo:codigoReg, consentimientoTexto:consentTxt(), fechaConsentimiento:new Date().toISOString()
   };
   $("reg").disabled = true; $("err").classList.add("hide");
   if(!CONFIG.apiUrl){
