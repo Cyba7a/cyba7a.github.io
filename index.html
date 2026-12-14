@@ -101,6 +101,27 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pr.ed{flex-direction:column}.pr.ed input{padding:9px}
 .pro .fila{display:none}
 .pchk{width:22px;height:22px;margin-right:10px;flex:none}
+
+/* Programa Vida y Ministerio: hoja clara como el impreso */
+.card:has(#seccion:not(.hide)){max-width:700px}
+.vm{color:#1e293b;margin:0 -12px}
+.vm-top{background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border-radius:8px;margin-bottom:12px}
+.vm-tit{border-left:3px solid #0f172a;padding-left:12px;flex:1;min-width:200px}
+.vm-tit small{display:block;color:#0369a1;font-weight:700;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}
+.vm-tit b{display:block;font-size:1.05rem;line-height:1.25;text-transform:uppercase;color:#0f172a}
+.vm-mes{border-collapse:collapse;font-size:.72rem;font-weight:700;text-transform:uppercase}
+.vm-mes td{border:1px solid #e2e8f0;padding:4px 10px}.vm-mes td:first-child{color:#64748b;background:#f8fafc}
+.vm-sem{background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;margin-bottom:16px;font-size:.84rem}
+.vm-h{display:flex;justify-content:space-between;gap:10px;background:#0f172a;color:#fff;padding:9px 12px;font-weight:700;border-bottom:2px solid #38bdf8}
+.vm-h span{color:#7dd3fc;font-weight:600;text-align:right}
+.vm-f{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;padding:8px 12px;border-bottom:1px solid #eef2f7;align-items:center;word-break:break-word}
+.vm-col{color:#64748b;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#f8fafc}
+.vm-som{background:#f8fafc}
+.vm-can{color:#0369a1;font-weight:700}
+.vm i{font-style:normal;color:#64748b;font-size:.94em}
+.vm-b{padding:7px 12px;font-weight:800;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;border-left:4px solid}
+.vm-t{background:#f0fdfa;color:#0f766e}.vm-m{background:#fffbeb;color:#b45309}.vm-v{background:#fff1f2;color:#9f1239}
+.vm input.asg{display:block;width:100%;padding:7px;margin:2px 0;background:#fff;color:#0f172a;border:1px solid #94a3b8;font-size:16px}
 </style>
 </head>
 <body class="oro">
@@ -330,6 +351,9 @@ var ACCESOS = ["Editor","Lector","Lector y Comentarios"];
 var correoReg = "", codigoReg = "", consNombre = "", consTel = "";
 var tok = "", perfil = null, datos = null, fotos = {}, secActual = "";
 
+var CLAVE_SES = "sesionApp";
+function guardarSes(t){ try{ t ? localStorage.setItem(CLAVE_SES,t) : localStorage.removeItem(CLAVE_SES); }catch(e){} }
+function leerSes(){ try{ return localStorage.getItem(CLAVE_SES)||""; }catch(e){ return ""; } }
 var nombreCong = CONFIG.congregacion;
 function setNombre(n){
   nombreCong = n;
@@ -355,7 +379,7 @@ function ver(id){
   menu(false); window.scrollTo(0,0);
 }
 function menu(abrir){ $("drw").classList.toggle("open", abrir); $("ovl").classList.toggle("hide", !abrir); }
-function salirSesion(){ tok=""; perfil=null; datos=null; fotos={}; $("aviso").classList.add("hide"); ver("home"); }
+function salirSesion(){ guardarSes(""); tok=""; perfil=null; datos=null; fotos={}; $("aviso").classList.add("hide"); ver("home"); }
 
 function pedirGoogle(cb){
   if(!CONFIG.clientId || !CONFIG.apiUrl){ aviso("Falta configurar apiUrl y clientId en config.js."); return; }
@@ -369,7 +393,7 @@ function pedirGoogle(cb){
   s.onload = go; s.onerror = function(){ aviso("Sin conexión: no se pudo cargar Google."); };
   document.head.appendChild(s);
 }
-var LECTURAS = {sesion:1, listar:1, perfil:1, foto:1, notificaciones:1};
+var LECTURAS = {sesion:1, archivos:1, programa:1, listar:1, perfil:1, foto:1, notificaciones:1};
 function api(d, reint){
   d.token = tok;
   return fetch(CONFIG.apiUrl, {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(d)})
@@ -383,23 +407,23 @@ function api(d, reint){
         throw new Error("El servidor no respondió correctamente. Inténtalo de nuevo en unos segundos.");
       }
       if(!j.ok){ if(j.error==="sesion") salirSesion(); throw new Error(j.error==="sesion" ? "Sesión vencida, inicia sesión de nuevo" : (j.error||"Error")); }
+      if(j.ses && d.token===tok){ tok = j.ses; guardarSes(tok); }
       return j;
     });
 }
 
 /* ---------- Inicio ---------- */
 $("olv").addEventListener("click", function(){ aviso("Comuníquese con el Secretario de su congregación para que le brinde ayuda."); });
-$("ini").addEventListener("click", function(){
-  pedirGoogle(function(){
-    api({accion:"sesion", conFoto:true}).then(function(j){
+function entrar(){
+  return api({accion:"sesion", conFoto:true}).then(function(j){
       if(j.estado==="Aprobado"){ if(j.congregacion) setNombre(j.congregacion); return j.acuerdo ? mostrarAcuerdo(j.acuerdo) : mostrarApp(j.perfil); }
       if(j.estado==="Pendiente") aviso("Tu solicitud está pendiente de aprobación.");
       else if(j.estado==="Denegado") aviso("Tu solicitud fue denegada."+(j.motivo ? " Motivo: "+j.motivo+"." : "")+" Puedes volver a registrarte.");
       else if(j.estado==="Baja") aviso("Tu acceso fue dado de baja. Si crees que es un error, comunícate con el administrador de tu congregación.");
       else aviso("Este correo aún no está registrado. Usa «Registrarse».");
     }).catch(function(e){ aviso("Error: "+e.message); });
-  });
-});
+}
+$("ini").addEventListener("click", function(){ pedirGoogle(entrar); });
 function irAForm(){ $("mail").value = correoReg; $("mail").readOnly = true; ver("form"); actualizar(); }
 function validarCodigo(cod){
   return api({accion:"codigo", codigo:cod}).then(function(j){
@@ -604,6 +628,7 @@ $("sarch").addEventListener("click", function(e){
   var b = e.target.closest("button[data-imp]"); if(!b) return;
   var msg = function(t){ var m = $("impmsg"); if(m){ m.textContent = t; m.classList.remove("hide"); } };
   if(secActual !== "Vida y Ministerio Cristianos"){ msg("Por ahora solo se puede cargar el programa de Vida y Ministerio Cristianos."); return; }
+  if(b.dataset.rep && !b.dataset.ok){ b.dataset.ok = "1"; b.textContent = "Tocar de nuevo para reemplazar"; msg("Se reemplazará el programa de ese mes y se perderán los nombres que hayas cambiado en la app."); return; }
   b.disabled = true; msg("Leyendo el programa…");
   cargarPdfJs(function(err){
     if(err){ msg(err.message); b.disabled = false; return; }
@@ -621,8 +646,57 @@ $("sarch").addEventListener("click", function(e){
   });
 });
 function salirEdicion(){ $("bedit").classList.remove("hide"); $("edbar").classList.add("hide"); $("edmsg").classList.add("hide"); }
+function htmlVyM(ed){
+  var MES = {}, orden = [];
+  prog.forEach(function(r){
+    var m = r.mes || ""; if(!MES[m]){ MES[m] = {s:[], i:{}}; orden.push(m); }
+    var x = MES[m]; if(x.i[r.periodo]===undefined){ x.i[r.periodo] = x.s.length; x.s.push({p:r.periodo, f:[]}); }
+    x.s[x.i[r.periodo]].f.push(r);
+  });
+  var DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  function nom(r, rotulo){
+    if(!r) return "";
+    var v = ed && r.editable ? '<input type="text" class="asg" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'" value="'+esc(r.asignado)+'" maxlength="80" aria-label="'+esc(r.resp)+'" placeholder="Nombre">' : '<b>'+esc(r.asignado||"—")+'</b>';
+    return '<div>'+(rotulo ? '<i>'+rotulo+':</i> ' : '')+v+'</div>';
+  }
+  function fila(izq, der, som){ return '<div class="vm-f'+(som ? ' vm-som' : '')+'"><div>'+izq+'</div><div>'+der+'</div></div>'; }
+  function cancion(r){ return r ? '<span class="vm-can">♫ Canción: '+esc(r.detalle)+'</span>' : ''; }
+  function semana(g){
+    var u = {}, partes = [], c1, c2, c3;
+    g.f.forEach(function(r){
+      var n = /^(\d+\. .*?)(?: — (Titular|Ayudante))?$/.exec(r.resp);
+      if(n){
+        var p = partes[partes.length-1], d = r.detalle.split(" · ");
+        if(!p || p.tit!==n[1]){ p = {tit:n[1], band:d[0], min:parseInt(d[1],10), n:[]}; partes.push(p); }
+        p.n.push({r:r, rot:n[2]});
+      } else if(r.resp==="Lector"){ if(partes.length) partes[partes.length-1].n.push({r:r, rot:"Lector"}); else u.Lector = r; }
+      else if(r.resp==="Canción"){ if(!partes.length) c1 = r; else if(/^Nuestra/.test(partes[partes.length-1].band) || c2) c3 = r; else c2 = r; }
+      else u[r.resp] = r;
+    });
+    var partesN = partes, ref = g.p.split(" · "), h = '<div class="vm-sem"><div class="vm-h">'+esc(ref[0])+'<span>'+esc(ref.slice(1).join(" · "))+'</span></div>';
+    h += fila("Parte / asignación", "Participante / detalle").replace('vm-f', 'vm-f vm-col');
+    h += fila(cancion(c1), nom(u["Presidente"], "• Presidente"), true);
+    h += fila('<i>Palabras de introd. (1 min):</i>', nom(u["Oración inicial"], "Oración inicial"));
+    [["Tesoros","vm-t","Tesoros de la Biblia"],["Seamos","vm-m","Seamos mejores maestros"],["Nuestra","vm-v","Nuestra vida cristiana"]].forEach(function(b){
+      h += '<div class="vm-b '+b[1]+'">'+b[2]+'</div>';
+      if(b[0]==="Nuestra" && c2) h += fila(cancion(c2), "", true);
+      partesN.filter(function(p){ return p.band.indexOf(b[0])===0; }).forEach(function(p){
+        var par = p.n.some(function(x){ return x.rot==="Ayudante"; });
+        h += fila(esc(p.tit)+' ('+p.min+' minutos)', p.n.map(function(x){ return nom(x.r, x.rot==="Titular" && !par ? "" : x.rot); }).join(""));
+      });
+    });
+    h += fila('<i>Palabras de conclusión (3 min)</i>'+(c3 ? ' · '+cancion(c3) : ''), nom(u["Oración final"], "Oración final"), true);
+    return h+'</div>';
+  }
+  return '<div class="vm">'+orden.map(function(m){
+    var s = MES[m].s, f = String(s[0].f[0].fecha).split("/"), dia = f.length===3 ? DIAS[new Date(+f[2], f[1]-1, +f[0]).getDay()] : "", p = m.split(" ");
+    return '<div class="vm-top"><div class="vm-tit"><small>Congregación: '+esc(nombreCong)+(dia ? ' • Día de reunión: '+dia : '')+'</small><b>Programa para la reunión Vida y Ministerio Cristianos</b></div>'+
+      (m ? '<table class="vm-mes"><tr><td>Mes</td><td>'+esc(p[0])+'</td></tr><tr><td>Año</td><td>'+esc(p[1]||"")+'</td></tr></table>' : '')+'</div>'+s.map(semana).join("");
+  }).join("")+'</div>';
+}
 function pintarProg(ed){
   if(!prog.length){ $("sprog").innerHTML = '<div class="vac">'+ico("inbox")+' Aún no hay un programa cargado en esta sección</div>'; return; }
+  if(secActual === "Vida y Ministerio Cristianos"){ $("sprog").innerHTML = htmlVyM(ed); return; }
   var grupos = [], idx = {};
   prog.forEach(function(r){ if(idx[r.periodo]===undefined){ idx[r.periodo] = grupos.length; grupos.push({p:r.periodo, f:[]}); } grupos[idx[r.periodo]].f.push(r); });
   $("sprog").innerHTML = grupos.map(function(g){
@@ -633,18 +707,30 @@ function pintarProg(ed){
     }).join("")+'</div>';
   }).join("");
 }
-function cargarProg(){
-  $("sarch").innerHTML = "";
-  api({accion:"archivos", seccion:secActual}).then(function(j){
+function cargarArch(sec){
+  return api({accion:"archivos", seccion:sec}).then(function(j){
+    if(sec!==secActual) return;
     var t = j.items.length ? '<div class="sub" style="margin-top:10px">Meses disponibles: '+j.items.map(function(x){ return esc(x.mes+" "+x.anio)+(x.estado==="Pendiente de importar" ? " (por cargar)" : ""); }).join(" · ")+'</div>' : "";
     if(j.puedeImportar) j.items.forEach(function(x){
-      if(x.id) t += '<button class="pri" style="width:100%;margin-top:8px" data-imp="'+esc(x.id)+'">Cargar programa de '+esc(x.mes+" "+x.anio)+'</button>';
+      if(x.id) t += '<button class="pri" style="width:100%;margin-top:8px" data-imp="'+esc(x.id)+'"'+(x.reemplaza ? ' data-rep="1"' : '')+'>'+(x.reemplaza ? 'Reemplazar' : 'Cargar')+' programa de '+esc(x.mes+" "+x.anio)+'</button>';
     });
     $("sarch").innerHTML = t + '<div id="impmsg" class="aviso hide"></div>';
-  }).catch(function(e){ $("sarch").innerHTML = '<div class="msg" style="margin-top:10px">No se pudieron revisar los archivos: '+esc(e.message)+'</div>'; });
+  }).catch(function(e){ if(sec===secActual) $("sarch").innerHTML = '<div class="msg" style="margin-top:10px">No se pudieron revisar los archivos: '+esc(e.message)+'</div>'; });
+}
+function editando(){ return !$("edbar").classList.contains("hide"); }
+function cargarFilas(sec){
+  return api({accion:"programa", seccion:sec}).then(function(j){ if(sec===secActual && !(editando() && document.querySelector("#sprog input.asg"))){ prog = j.items; pintarProg(editando()); } })
+    .catch(function(e){ if(sec===secActual) $("sprog").innerHTML = '<p class="msg">'+esc(e.message)+'</p>'; });
+}
+function cargarProg(){
+  var sec = secActual;
+  $("sarch").innerHTML = ""; prog = [];
   $("sprog").innerHTML = '<p class="sub">Cargando…</p>';
-  api({accion:"programa", seccion:secActual}).then(function(j){ prog = j.items; pintarProg(false); })
-    .catch(function(e){ $("sprog").innerHTML = '<p class="msg">'+esc(e.message)+'</p>'; });
+  // Primero muestra lo guardado; después revisa Drive sin hacer esperar
+  Promise.all([cargarArch(sec), cargarFilas(sec)])
+    .then(function(){ return api({accion:"sincronizar", seccion:sec}); })
+    .then(function(j){ if(j.cambios && sec===secActual){ cargarArch(sec); cargarFilas(sec); } })
+    .catch(function(e){ console.error(e); });
 }
 $("bedit").addEventListener("click", function(){ $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); });
 $("bcan").addEventListener("click", function(){ salirEdicion(); pintarProg(false); });
@@ -775,10 +861,8 @@ function accion(e){
   else if(a==="no") ext.innerHTML = '<label>Motivo (se enviará al solicitante)</label><textarea class="mot" rows="3"></textarea><div class="fila"><button class="pri" data-a="noc">Enviar</button><button class="sec" data-a="cx">Cancelar</button></div>';
   else if(a==="baja") ext.innerHTML = '<div class="aviso"><b>¿Está seguro de que quiere dar de baja al usuario seleccionado?</b><div class="fila"><button class="pri" data-a="bsi">Sí</button><button class="sec" data-a="cx">No</button></div></div>';
   else if(a==="bsi") ext.innerHTML = '<label>Indique el motivo de la baja</label><textarea class="mot motb" rows="3"></textarea><div class="fila"><button class="danger" data-a="bok" disabled>Dar de baja</button><button class="sec" data-a="cx">Cancelar</button></div>';
-  else if(a==="rea") ext.innerHTML = '<label>Reactivar en</label><select class="dest"><option value="">Esta congregación ('+esc(nombreCong)+')</option>'+
-    (datos.afiliadas||[]).map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.nombre)+' · N.º '+esc(c.numero||"—")+'</option>'; }).join("")+
-    '</select><div class="fila"><button class="pri" data-a="rok">Reactivar</button><button class="sec" data-a="cx">Cancelar</button></div>';
-  else if(a==="rok") enviar({accion:"reactivar", id:id, congregacion:it.querySelector(".dest").value});
+  else if(a==="rea") ext.innerHTML = '<div class="aviso"><b>¿Reactivar a este usuario en esta congregación?</b><div class="fila"><button class="pri" data-a="rok">Reactivar</button><button class="sec" data-a="cx">Cancelar</button></div></div>';
+  else if(a==="rok") enviar({accion:"reactivar", id:id});
   else if(a==="bok") enviar({accion:"baja", id:id, motivo:it.querySelector(".mot").value});
   else if(a==="cx") ext.innerHTML = "";
   else if(a==="okc" || a==="edc"){
@@ -942,6 +1026,9 @@ $("reg").addEventListener("click", function(){
   });
 });
 actualizar();
+// Si ya había iniciado sesión en este teléfono, entra directo
+tok = leerSes();
+if(tok && CONFIG.apiUrl){ aviso("Entrando…"); entrar().then(function(){ if($("aviso").textContent==="Entrando…") $("aviso").classList.add("hide"); }); }
 </script>
 </body>
 </html>
