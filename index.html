@@ -339,6 +339,7 @@ function setNombre(n){
 setNombre(CONFIG.congregacion);
 $("cn0").textContent = CONFIG.appNombre || CONFIG.congregacion;
 $("lema").textContent = CONFIG.lema || "";
+document.title = CONFIG.appNombre || CONFIG.congregacion;
 $("tel1").textContent = CONFIG.telAdmin;
 function aviso(t){ $("aviso").textContent = t; $("aviso").classList.remove("hide"); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
@@ -640,7 +641,7 @@ function cargarProg(){
       if(x.id) t += '<button class="pri" style="width:100%;margin-top:8px" data-imp="'+esc(x.id)+'">Cargar programa de '+esc(x.mes+" "+x.anio)+'</button>';
     });
     $("sarch").innerHTML = t + '<div id="impmsg" class="aviso hide"></div>';
-  }).catch(function(){});
+  }).catch(function(e){ $("sarch").innerHTML = '<div class="msg" style="margin-top:10px">No se pudieron revisar los archivos: '+esc(e.message)+'</div>'; });
   $("sprog").innerHTML = '<p class="sub">Cargando…</p>';
   api({accion:"programa", seccion:secActual}).then(function(j){ prog = j.items; pintarProg(false); })
     .catch(function(e){ $("sprog").innerHTML = '<p class="msg">'+esc(e.message)+'</p>'; });
