@@ -763,16 +763,22 @@ function celdasPdf(items){
 }
 function parsearTabla(items){
   var MESN = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
-  var filas = [], mes, anio, reunion = "", cols = [], hayFecha = false;
+  var filas = [], mes, anio, reunion = "", cols = [], hayFecha = false, ult = null;
   celdasPdf(items).forEach(function(l){
     var pm = /PERIODO:\s*([A-Za-zÁÉÍÓÚáéíóú]+)\s+(\d{4})/i.exec(l.t);
     if(pm){ mes = MESN.indexOf(pm[1].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace("setiembre","septiembre")); anio = +pm[2]; return; }
     var rm = /^REUNI[ÓO]N DE ([A-ZÁÉÍÓÚ]+)/i.exec(l.t);
-    if(rm){ reunion = "Reunión de " + rm[1].toLowerCase(); cols = []; hayFecha = false; return; }
+    if(rm){ reunion = "Reunión de " + rm[1].toLowerCase(); cols = []; hayFecha = false; ult = null; return; }
     if(!reunion) return;
     var d = /^\d{2}\/\d{2}\/\d{4}$/.test(l.c[0] ? l.c[0].t : "");
     if(!d){
-      if(hayFecha) return;
+      if(hayFecha){   // continuación de un nombre largo: texto solo en las columnas, justo debajo de la fila anterior
+        if(ult && ult.rows.length && l.y-ult.y < 14 && l.c.every(function(c){ return c.x > 100; })){
+          l.c.forEach(function(c){ var k = -1; cols.forEach(function(q,i){ if(q.x <= c.x + 8) k = i; }); if(k >= 0 && ult.rows[k]) ult.rows[k].asignado = (ult.rows[k].asignado+" "+c.t).trim(); });
+          ult.y = l.y;
+        }
+        return;
+      }
       var cs = l.c.filter(function(c){ return c.t !== "Fecha" && c.x > 100; });
       if(!cols.length && cs.length && !/^\(/.test(cs[0].t)) cols = cs.map(function(c){ return {x:c.x, t:c.t, det:""}; });
       else if(cols.length) cs.forEach(function(c){
@@ -785,18 +791,37 @@ function parsearTabla(items){
     var por = cols.map(function(){ return []; });
     l.c.slice(1).forEach(function(c){ var k = -1; cols.forEach(function(q,i){ if(q.x <= c.x + 8) k = i; }); if(k >= 0) por[k].push(c.t); });
     cols.forEach(function(q,i){ filas.push({periodo:reunion, fecha:l.c[0].t, resp:q.t, detalle:q.det, asignado:por[i].join(" "), editable:true}); });
+    ult = {y:l.y, rows:cols.length ? filas.slice(-cols.length) : []};
   });
   return filas.length >= 3 ? {ok:true, mes:mes, anio:anio, filas:filas} : {ok:false, error:"No se pudo leer la tabla: el formato del PDF no es el esperado."};
 }
 function parsearOrg(items){
-  var grupo = "", filas = [];
+  var grupo = "", cols = [], cargos = [], nombres = [], filas = [];
   celdasPdf(items).forEach(function(l){
     if(/^RESPONSABILIDADES$/i.test(l.t)){ grupo = "Responsabilidades"; return; }
     if(/^DEPARTAMENTOS$/i.test(l.t)){ grupo = "Departamentos"; return; }
-    var k = -1; l.c.forEach(function(c,i){ if(k<0 && /^Nombre:/.test(c.t)) k = i; });
-    if(!grupo || k < 1) return;
-    var cargo = l.c.slice(0,k).map(function(c){ return c.t; }).join(" "), resto = [l.c[k].t.replace(/^Nombre:\s*/,"")].concat(l.c.slice(k+1).map(function(c){ return c.t; })).join(" ").trim();
-    filas.push({periodo:grupo, fecha:"", resp:cargo, detalle:"", asignado:resto, editable:true});
+    if(!grupo) return;
+    var iN = []; l.c.forEach(function(c,i){ if(/^Nombre:/.test(c.t)) iN.push(i); });
+    if(iN.length){
+      nombres.push({y:l.y, g:grupo, per:iN.map(function(i,k){
+        var fin = k+1<iN.length ? iN[k+1] : l.c.length;
+        return {x:l.c[i].x, nombre:[l.c[i].t.replace(/^Nombre:\s*/,"")].concat(l.c.slice(i+1,fin).map(function(c){ return c.t; })).join(" ").trim()};
+      }), partes:[]});
+      var izq = l.c.slice(0,iN[0]).map(function(c){ return c.t; }).join(" ").trim(); if(izq) cargos.push({y:l.y, t:izq});
+    } else if(l.c.some(function(c){ return /^Responsable$/i.test(c.t); }) && l.c.some(function(c){ return /^Auxiliar$/i.test(c.t); })){
+      cols = l.c.filter(function(c){ return /^(Responsable|Auxiliar)$/i.test(c.t); }).map(function(c){ return {x:c.x, t:c.t}; });
+    } else cargos.push({y:l.y, t:l.t});
+  });
+  cargos.forEach(function(c){   // un cargo largo ocupa varias líneas: se une a la fila de nombres más cercana
+    var best = null; nombres.forEach(function(n){ var d = Math.abs(n.y-c.y); if(d<=16 && (!best || d<Math.abs(best.y-c.y))) best = n; });
+    if(best) best.partes.push(c);
+  });
+  nombres.forEach(function(n){
+    var cargo = n.partes.sort(function(a,b){ return a.y-b.y; }).map(function(p){ return p.t; }).join(" ").replace(/\s+/g," ").trim(); if(!cargo) return;
+    n.per.forEach(function(p,k){
+      var q = 0; cols.forEach(function(c,i){ if(Math.abs(c.x-p.x) < Math.abs(cols[q].x-p.x)) q = i; });
+      filas.push({periodo:n.g, fecha:"", resp:cargo, detalle:cols.length ? cols[q].t : ["Responsable","Auxiliar"][k]||"", asignado:p.nombre, editable:true});
+    });
   });
   return filas.length >= 3 ? {ok:true, filas:filas} : {ok:false, error:"No se pudo leer el organigrama: el formato del PDF no es el esperado."};
 }
@@ -850,6 +875,7 @@ $("sarch").addEventListener("click", function(e){
         return lectorGen(secActual).then(function(g){   // primero el lector generado con IA (si hay uno activo), luego el integrado
           var r = g ? aplicarDef(g.def, items) : {ok:false};
           if(!r.ok && lector) r = lector(items);
+          if(!r.ok && DEFS[secActual]) r = aplicarDef(DEFS[secActual], items);
           abrirEditor({mes:r.mes, anio:r.anio, archivo:b.textContent, id:b.dataset.imp, filas:r.ok ? r.filas : adivinar(tabla, secActual), tabla:tabla});
           b.disabled = false; msg("Revisa las filas abajo antes de guardar.");
         });
@@ -966,12 +992,13 @@ $("bs89").addEventListener("click", function(){
 /* ---------- Lectores generados con IA (Gemini) ---------- */
 /* La IA devuelve una definición JSON; este motor la interpreta. Nunca se ejecuta código que venga de la IA. */
 var LEC = {}, gemId = "";
+var DEFS = {};   /* lectores declarativos integrados por sección: DEFS["Programa de Limpieza"] = {version:1, reglas:[...]} */
 function sinT(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace("setiembre","septiembre"); }
 function reOk(s){
   if(typeof s!=="string" || !s || s.length>200 || /\([^)]*[+*][^)]*\)[+*{]/.test(s)) return null;
   try { return new RegExp(s,"i"); } catch(e){ return null; }
 }
-function plant(t, m, v){ return String(t==null?"":t).replace(/\{(\w+)\}/g, function(_,k){ return /^\d+$/.test(k) ? (m[+k]||"") : (v[k]||""); }).replace(/\s+/g," ").trim().slice(0,120); }
+function plant(t, m, v){ return String(t==null?"":t).replace(/\{(\w+)\}/g, function(_,k){ return /^\d+$/.test(k) ? (m[+k]||"") : (v[k]||""); }).replace(/\s+/g," ").trim().replace(/(?:\s+[·|—–-])+$/,"").replace(/^[·|—–-]\s+/,"").slice(0,120); }
 function aplicarDef(def, items){
   if(!def || def.version!==1 || !Array.isArray(def.reglas)) return {ok:false, error:"Definición no válida."};
   var reglas = [];
@@ -993,7 +1020,7 @@ function aplicarDef(def, items){
         (R.r.salidas||[]).forEach(function(s){
           var resp = plant(s.resp, m, v); if(!resp) return;
           var z = Array.isArray(s.zona) && s.zona.length===2 ? s.zona : null;
-          var asg = z ? l.c.filter(function(c){ return c.x>=z[0] && c.x<z[1]; }).map(function(c){ return c.t; }).join(" ").trim() : "";
+          var asg = z ? l.c.filter(function(c){ return c.x>=z[0] && c.x<z[1]; }).map(function(c){ return c.t; }).join(" ").trim() : (s.asignado ? plant(s.asignado, m, v) : "");
           if(/^-+$/.test(asg)) asg = "";
           if(s.omitirSiVacio && !asg) return;
           filas.push({periodo:(v.periodo||"").slice(0,120), fecha:(v.fecha||"").slice(0,12), resp:resp, detalle:plant(s.detalle, m, v), asignado:asg.slice(0,80), editable:s.editable!==false});
