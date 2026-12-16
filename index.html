@@ -873,52 +873,72 @@ function asignacionesS89(){
   var out = [], idx = {};
   prog.forEach(function(r){
     var m = /^(\d+)\.\s*(.*?)(?: — (Titular|Ayudante))?$/.exec(r.resp);
-    if(!m || !EST.test(r.resp)) return;
+    var t = EST.exec(r.resp); if(!m || !t) return;
     if(!/lectura de la biblia/i.test(r.resp) && !/^Seamos/.test(r.detalle)) return;
     var k = r.periodo+"|"+m[1], a = idx[k];
-    if(!a){ a = idx[k] = {nombre:"", ayudante:"", fecha:fechaS89(r), num:m[1], periodo:r.periodo}; out.push(a); }
+    if(!a){ a = idx[k] = {nombre:"", ayudante:"", fecha:fechaS89(r), num:m[1], periodo:r.periodo, tipo:TIPOS89[sinT(t[1])] || t[1]}; out.push(a); }
     if(m[3]==="Ayudante") a.ayudante = r.asignado; else a.nombre = r.asignado;
   });
   return out.filter(function(a){ return a.nombre; });
-}
-function cargarPdfLib(cb){
-  if(window.PDFLib) return cb();
-  var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
-  s.onload = cb; s.onerror = function(){ alert("No se pudo cargar el generador. Revisa tu conexión."); $("bs89").disabled = false; };
-  document.head.appendChild(s);
 }
 function semanasS89(lista){
   var o = [], i = {};
   lista.forEach(function(a){ var w = i[a.periodo]; if(!w){ w = i[a.periodo] = {periodo:a.periodo, n:0}; o.push(w); } w.n++; });
   return o;
 }
+var TIPOS89 = {"lectura de la biblia":"Lectura de la Biblia", "empecemos conversaciones":"Empecemos conversaciones", "hagamos revisitas":"Hagamos revisitas", "hagamos discipulos":"Hagamos discípulos", "discurso":"Discurso", "explique sus creencias":"Explique sus creencias"};
+/* Medidas de la plantilla (puntos, A4): se usa solo la hoja superior izquierda. Las líneas punteadas van de x=142 a x=266.
+   Cada campo lleva la línea base del texto; "tipo" va justo debajo del número de intervención. */
+var G89 = {x0:37, y0:35.5, w:249, h:307, cx:204, ancho:122, Z:3, azul:"#0A65B5",
+  campos:[["nombre",104.7],["ayudante",125.7],["fecha",147.2],["num",168.2],["tipo",180.8]]};
+function dibujarS89(ctx, a){
+  var Z = G89.Z;
+  ctx.fillStyle = G89.azul; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  G89.campos.forEach(function(c){
+    var t = String(a[c[0]]||""), sz = 10; if(!t) return;
+    do { ctx.font = (sz*Z)+"px Calibri, Carlito, 'Segoe UI', Arial, Helvetica, sans-serif"; sz -= 0.5; } while(sz>6 && ctx.measureText(t).width > G89.ancho*Z);
+    ctx.fillText(t, (G89.cx-G89.x0)*Z, (c[1]-G89.y0)*Z);
+  });
+  ctx.fillStyle = "#000"; ctx.textAlign = "left"; ctx.font = "bold "+(7*Z)+"px Arial, Helvetica, sans-serif";
+  ctx.fillText("X", (68.4-G89.x0)*Z, (207.2-G89.y0)*Z);   // casilla «Sala principal»
+}
+function nombreS89(a){ return ("S-89 "+a.nombre+" "+a.fecha+" n"+a.num+".jpg").replace(/[\\\/:*?"<>|]/g,"-"); }
+function descargarS89(files){
+  var p = Promise.resolve();
+  files.forEach(function(f){ p = p.then(function(){
+    var a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 10000);
+    return new Promise(function(r){ setTimeout(r, 600); });
+  }); });
+  return p;
+}
+function entregarS89(files){   // en el celular abre «Compartir» con todas las imágenes; si no, las descarga una por una
+  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({files:files}))
+    return navigator.share({files:files, title:"S-89"}).catch(function(e){ if(!e || e.name!=="AbortError") return descargarS89(files); });
+  return descargarS89(files);
+}
 function generarS89(lista, btn){
-  btn.disabled = true;
-  cargarPdfLib(function(){
-    var L = PDFLib, src, doc;
-    L.PDFDocument.load(Uint8Array.from(atob(S89), function(c){ return c.charCodeAt(0); })).then(function(s){ src = s; return L.PDFDocument.create(); })
-    .then(function(d){ doc = d; return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold)]); })
-    .then(function(f){
-      var fn = f[0], fb = f[1], p = Promise.resolve();
-      for(var g=0; g<lista.length; g+=4) (function(g){ p = p.then(function(){ return doc.copyPages(src,[0]); }).then(function(c){
-        var pg = doc.addPage(c[0]), H = pg.getHeight();
-        lista.slice(g,g+4).forEach(function(a,k){
-          var dx = 260*(k%2), dy = 318*Math.floor(k/2);
-          [[106,a.nombre],[127,a.ayudante],[149,a.fecha],[170,a.num]].forEach(function(c){
-            var t = String(c[1]||""), sz = 10; if(!t) return;
-            while(sz>6 && fn.widthOfTextAtSize(t,sz)>120) sz -= 0.5;
-            pg.drawText(t, {x:144+dx, y:H-(c[0]-2)-dy, size:sz, font:fn});
-          });
-          pg.drawText("X", {x:68.4+dx, y:H-207.2-dy, size:7, font:fb});
-        });
-      }); })(g);
-      return p;
-    }).then(function(){ return doc.save(); }).then(function(bytes){
-      var sem = semanasS89(lista), nom = sem.length===1 ? sem[0].periodo : (prog[0] ? prog[0].mes : "");
-      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], {type:"application/pdf"}));
-      a.download = ("S-89 "+nom+".pdf").replace(/[\\\/:*?"<>|]/g,"-"); document.body.appendChild(a); a.click(); a.remove();
-      btn.disabled = false;
-    }).catch(function(e){ console.error(e); alert("No se pudo generar el S-89."); btn.disabled = false; });
+  var txt = btn.textContent; btn.disabled = true; btn.textContent = "Generando…";
+  var fin = function(){ btn.disabled = false; btn.textContent = txt; };
+  cargarPdfJs(function(err){
+    if(err){ alert(err.message); return fin(); }
+    var Z = G89.Z, W = Math.round(G89.w*Z), H = Math.round(G89.h*Z);
+    pdfjsLib.getDocument({data:Uint8Array.from(atob(S89), function(c){ return c.charCodeAt(0); }), isEvalSupported:false}).promise
+      .then(function(d){ return d.getPage(1); })
+      .then(function(pg){
+        var base = document.createElement("canvas"); base.width = W; base.height = H;
+        var bc = base.getContext("2d"); bc.fillStyle = "#fff"; bc.fillRect(0,0,W,H);
+        return pg.render({canvasContext:bc, viewport:pg.getViewport({scale:Z, offsetX:-G89.x0*Z, offsetY:-G89.y0*Z})}).promise.then(function(){ return base; });
+      })
+      .then(function(base){
+        return Promise.all(lista.map(function(a){
+          var c = document.createElement("canvas"); c.width = W; c.height = H;
+          var x = c.getContext("2d"); x.drawImage(base, 0, 0); dibujarS89(x, a);
+          return new Promise(function(ok){ c.toBlob(ok, "image/jpeg", 0.92); }).then(function(b){ return new File([b], nombreS89(a), {type:"image/jpeg"}); });
+        }));
+      })
+      .then(entregarS89)
+      .then(fin, function(e){ console.error(e); alert("No se pudieron generar las imágenes del S-89."); fin(); });
   });
 }
 $("bs89").addEventListener("click", function(){
@@ -930,10 +950,10 @@ $("bs89").addEventListener("click", function(){
   box.innerHTML = '<b>Elige las semanas a generar</b>'
     + sem.map(function(w,i){ return '<label style="display:flex;align-items:center;gap:10px;margin:8px 0 0;color:var(--tx);font-size:.95rem"><input type="checkbox" class="s89c" value="'+i+'" style="width:auto;margin:0"><span style="flex:1">'+esc(w.periodo)+'</span><span style="color:var(--mu);font-size:.8rem">'+w.n+' asig.</span></label>'; }).join("")
     + '<div class="fila"><button type="button" id="s89all" class="sec">Todas</button><button type="button" id="s89none" class="sec">Ninguna</button></div>'
-    + '<button type="button" id="s89go" class="pri" style="width:100%;margin-top:10px" disabled>Generar PDF</button>';
+    + '<button type="button" id="s89go" class="pri" style="width:100%;margin-top:10px" disabled>Generar imágenes JPG</button>';
   box.classList.remove("hide");
   function marcadas(){ return [].slice.call(box.querySelectorAll(".s89c:checked")).map(function(c){ return sem[+c.value].periodo; }); }
-  function refrescar(){ var n = marcadas().length; $("s89go").disabled = !n; $("s89go").textContent = n ? "Generar PDF ("+n+(n===1?" semana":" semanas")+")" : "Generar PDF"; }
+  function refrescar(){ var n = marcadas().length; $("s89go").disabled = !n; $("s89go").textContent = n ? "Generar JPG ("+n+(n===1?" semana":" semanas")+")" : "Generar imágenes JPG"; }
   [].forEach.call(box.querySelectorAll(".s89c"), function(c){ c.addEventListener("change", refrescar); });
   $("s89all").addEventListener("click", function(){ [].forEach.call(box.querySelectorAll(".s89c"), function(c){ c.checked = true; }); refrescar(); });
   $("s89none").addEventListener("click", function(){ [].forEach.call(box.querySelectorAll(".s89c"), function(c){ c.checked = false; }); refrescar(); });
