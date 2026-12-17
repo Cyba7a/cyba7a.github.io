@@ -401,7 +401,7 @@ body.oro button:not(:disabled):active{box-shadow:0 0 0 3px rgba(227,174,60,.4)}
 <button id="dsal" class="dit"><span class="i-o"></span> Cerrar sesión</button>
 </aside>
 
-<script src="config.js"></script>
+<script>document.write('<script src="config.js?v='+Date.now()+'"><\/script>');</script>
 <script>
 if(typeof CONFIG==="undefined"){ var CONFIG = {congregacion:"",telAdmin:"",apiUrl:"",clientId:""}; }
 var $ = function(i){return document.getElementById(i)};
