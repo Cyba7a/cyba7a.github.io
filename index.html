@@ -33,6 +33,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .sec{background:var(--fld);border:1px solid var(--bd)}
 .msg{color:var(--er);font-weight:600;margin:10px 0 0}
 .aviso{margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.25);font-size:.95rem}
+.cg{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}.cg b{font-variant-numeric:tabular-nums;color:var(--ac)}
+#aviso .bar{margin-top:10px;height:8px}#aviso .bar i{transition:width .3s linear}
+@media (prefers-reduced-motion:reduce){#aviso .bar i{transition:none}}
 .btns{display:flex;gap:10px;margin-top:18px}.btns button{flex:1}
 .fila{display:flex;gap:8px;margin-top:10px}
 .fila button{flex:1;padding:10px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -143,7 +146,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .vm i{font-style:normal;color:#64748b;font-size:.94em}
 .vm-b{padding:7px 12px;font-weight:800;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;border-left:4px solid}
 .vm-t{background:#f0fdfa;color:#0f766e}.vm-m{background:#fffbeb;color:#b45309}.vm-v{background:#fff1f2;color:#9f1239}
-.vm input.asg{display:block;width:100%;padding:7px;margin:2px 0;background:#fff;color:#0f172a;border:1px solid #94a3b8;font-size:16px}
+.vm input.asg,.vm input.fdd{display:block;width:100%;padding:7px;margin:2px 0;background:#fff;color:#0f172a;border:1px solid #94a3b8;font-size:16px}
 /* Programas con el diseño de los PDF modelo (Acomodadores, Micrófonos, Grupos, Organigrama, Fin de semana, Mantenimiento) */
 .vt-top{background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px;border-bottom:3px solid #e3ae3c}
 .vt-ch{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -167,6 +170,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .vm-n b,.vm-n input{font-size:.95rem;color:#0f172a}
 .vm-pp{display:flex;flex-direction:column;gap:10px}
 .vm-ro{font-weight:600;color:#0f172a}
+.vm-g{background:#fdf6e3;color:#7a5a12}.vm-c{background:#eef2f7;color:#1e293b}
+.vm-f.fd-tema{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 16px;background:#fffbf0}
+.fd-tema i{font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#64748b;font-style:normal}
+.fd-tema b{font-size:1.02rem;font-style:italic;color:#0f172a;line-height:1.35}
+.fd-tema input.asg{text-align:center}
 .leyenda{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:14px;color:#334155;font-size:.8rem}
 .leyenda>b{display:block;color:#64748b;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
 .leyenda .lgd{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:7px 18px}
@@ -198,6 +206,24 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .mt-sc{overflow-x:auto}.mt{border-collapse:collapse;width:100%;min-width:430px;font-size:.7rem}
 .mt th{background:#0e5a6b;color:#fff;font-size:.6rem;padding:4px 3px;font-weight:700}.mt th:first-child,.mt td:first-child{text-align:left;padding-left:8px}
 .mt td{border:1px solid #cbd5e1;padding:4px 3px;text-align:center;color:#334155}.mt .mt-c{width:18px;padding:0}.mt .mt-x{background:#b8bcc4}.mt .mt-o{background:#e11d1d}
+/* Acomodadores y Micrófonos: una tarjeta por fecha (fecha a la izquierda, puestos apilados a la derecha) */
+.vm-f.ac-f{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:11px 12px;align-items:center;border-left:3px solid transparent}
+.ac-f:last-child{border-bottom:0}
+.ac-d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 0;border-radius:10px;background:#0f172a;color:#fff;line-height:1}
+.ac-d small{font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#f0cd7a}
+.ac-d b{font-size:1.3rem;font-weight:800;margin:2px 0}
+.ac-p{display:grid;grid-template-columns:fit-content(48%) minmax(0,1fr);gap:9px 12px;align-items:center;min-width:0}
+.ac-a{display:contents}
+.ac-l{font-size:.64rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748b;line-height:1.25}
+.ac-l small{display:block;font-size:.95em;font-weight:600;letter-spacing:.03em;text-transform:none;color:#94a3b8}
+.ac-n{min-width:0}
+.ac-n b{font-size:.95rem;font-weight:700;color:#0f172a;line-height:1.3}
+.ac-n b.ac-v{color:#cbd5e1;font-weight:600}
+.vm-f.ac-pas{opacity:.55}
+.vm-f.ac-prox{border-left-color:#e3ae3c;background:#fffbf0}
+.ac-prox .ac-d{background:#e3ae3c;color:#1b1409}
+.ac-prox .ac-d small{color:#1b1409}
+@media (min-width:560px){.ac-p{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 14px;align-items:start}.ac-a{display:flex;flex-direction:column;gap:2px;min-width:0}}
 /* Documento Personalizado */
 .dg-sc{overflow-x:auto;margin:10px 0}.dg{display:grid;border:1px solid #94a3b8;border-radius:6px;overflow:hidden;background:#fff;color:#1e293b;font-size:.84rem}
 .dc{border:1px solid #cbd5e1;margin:-.5px;padding:7px 8px;min-height:38px;word-break:break-word;display:flex;align-items:center;gap:6px}
@@ -347,7 +373,7 @@ body.oro button:not(:disabled):active{box-shadow:0 0 0 3px rgba(227,174,60,.4)}
 </div>
 
 <div id="notif" class="hide">
-<button class="ib back" aria-label="Volver"><span class="ia"></span></button>
+<div class="shd"><button class="ib back" aria-label="Volver"><span class="ia"></span></button><button id="nlimp" class="ib iab hide" aria-label="Limpiar notificaciones" title="Limpiar notificaciones"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>LIMPIAR</button></div>
 <h1>Notificaciones</h1>
 <div id="nlista"></div>
 </div>
@@ -485,7 +511,34 @@ setNombre(CONFIG.congregacion);
 $("cn0").textContent = CONFIG.appNombre || CONFIG.congregacion; $("bnm").textContent = CONFIG.appNombre || CONFIG.congregacion;
 $("lema").textContent = CONFIG.lema || "";
 document.title = CONFIG.appNombre || CONFIG.congregacion;
-function aviso(t){ $("aviso").textContent = t; $("aviso").classList.remove("hide"); }
+function aviso(t){ cargaParar(); $("aviso").textContent = t; $("aviso").classList.remove("hide"); }
+/* Barra de progreso al entrar: es una estimación basada en lo que tardó la vez anterior; llega al 100 % cuando la app termina de cargar */
+var CARGA = {on:false, iv:0, t0:0};
+function cargaParar(){ if(CARGA.iv) clearInterval(CARGA.iv); CARGA.iv = 0; CARGA.on = false; }
+function cargaPct(p){
+  var b = $("cgb"), n = $("cgp"); if(!b || !n) return;
+  b.style.width = p + "%"; n.textContent = p + "%";
+  b.parentNode.setAttribute("aria-valuenow", p);
+}
+function cargaIni(){
+  var esp = 4000; try{ esp = Number(localStorage.getItem("tCarga")) || 4000; }catch(e){}
+  esp = Math.min(Math.max(esp, 1500), 15000);
+  var a = $("aviso");
+  a.innerHTML = '<div class="cg"><span>Cargando</span><b id="cgp">0%</b></div><div class="bar" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cgb"></i></div>';
+  a.classList.remove("hide");
+  CARGA.on = true; CARGA.t0 = Date.now();
+  CARGA.iv = setInterval(function(){
+    var f = (Date.now() - CARGA.t0) / esp;
+    cargaPct(Math.round(92 * (1 - Math.exp(-2.2 * f))));   // sube rápido al inicio y se frena cerca del 92 %
+  }, 150);
+}
+function cargaFin(){
+  if(!CARGA.on) return;   // si ya se mostró otro aviso (error, solicitud pendiente…), no se toca
+  var dur = Date.now() - CARGA.t0;
+  cargaParar(); cargaPct(100);
+  try{ localStorage.setItem("tCarga", String(Math.round(dur))); }catch(e){}
+  setTimeout(function(){ if($("cgb")) $("aviso").classList.add("hide"); }, 350);
+}
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
 function opts(a, sel, ph){ return (ph ? '<option value="">Elige…</option>' : '') + a.map(function(x){ return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>'; }).join(""); }
 function iniciales(n,a){ return ((n||"?").charAt(0)+(a||"").charAt(0)).toUpperCase(); }
@@ -1587,17 +1640,29 @@ function celdaAsg(r, ed){
 }
 function cabVt(izq, der, titulo, sub){ return '<div class="vt-top"><div class="vt-ch"><span>'+esc(izq)+'</span><span>'+esc(der)+'</span></div><b>'+esc(titulo)+'</b><small>'+esc(sub)+'</small></div>'; }
 function agrupar(clave){ var g = [], ix = {}; prog.forEach(function(r){ var k = clave(r); if(ix[k]===undefined){ ix[k] = g.length; g.push({k:k, f:[]}); } g[ix[k]].f.push(r); }); return g; }
-function htmlTabla(ed){   // Acomodadores y Micrófonos: fecha × puestos, un bloque por reunión
-  var mic = secActual==="Micrófonos";
+var AC_DIA = ["dom","lun","mar","mié","jue","vie","sáb"], AC_MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function acFecha(f){ var p = f.split("/"); return new Date(+p[2], +p[1]-1, +p[0]); }
+function acChip(f){   // "02/12/2026" → mini calendario: día de la semana, número y mes
+  var d = acFecha(f);
+  return '<div class="ac-d" role="img" aria-label="'+esc(f)+'"><small>'+AC_DIA[d.getDay()]+'</small><b>'+esc(f.slice(0,2))+'</b><small>'+AC_MES[d.getMonth()]+'</small></div>';
+}
+function htmlTabla(ed){   // Acomodadores y Micrófonos: una tarjeta por fecha, con los puestos apilados (se lee bien en el teléfono)
+  var mic = secActual==="Micrófonos", hoy = new Date(); hoy.setHours(0,0,0,0);
   return '<div class="vm">'+cabVt(mic ? "Audio y plataforma" : "Asignaciones", mic ? "Micrófonos" : "Servicio de acomodadores", mic ? "Programa para encargados de micrófonos" : "Programa de acomodadores", "Periodo: "+(prog[0].mes||""))+
     agrupar(function(r){ return r.periodo; }).map(function(b,n){
       var cols = [];
       b.f.forEach(function(r){ var k = r.resp+"|"+r.detalle; if(!cols.some(function(c){ return c.k===k; })) cols.push({k:k, t:r.resp, d:r.detalle}); });
       var fs = [], fi = {}; b.f.forEach(function(r){ if(fi[r.fecha]===undefined){ fi[r.fecha] = fs.length; fs.push({fecha:r.fecha, c:{}}); } fs[fi[r.fecha]].c[r.resp+"|"+r.detalle] = r; });
-      var gt = "grid-template-columns:78px repeat("+cols.length+",minmax(0,1fr))";
-      return '<div class="vm-sem" data-n="'+esc(b.k.slice(0,24))+'"><div class="vt-bh vt-c'+(mic && n===1 ? 3 : n%3)+'">'+esc(b.k)+'</div>'+
-        '<div class="vm-f vm-col vt-r" style="'+gt+'"><div>Fecha</div>'+cols.map(function(c){ return '<div>'+esc(c.t)+(c.d ? '<br><i>('+esc(c.d)+')</i>' : '')+'</div>'; }).join("")+'</div>'+
-        fs.map(function(f){ return '<div class="vm-f vt-r" style="'+gt+'"><div><b>'+esc(f.fecha)+'</b></div>'+cols.map(function(c){ var r = f.c[c.k]; return '<div>'+(r ? celdaAsg(r, ed) : "")+'</div>'; }).join("")+'</div>'; }).join("")+'</div>';
+      var prox = -1;   // la próxima fecha se resalta y las pasadas se atenúan (al editar se ven todas igual)
+      if(!ed) fs.some(function(f,i){ if(acFecha(f.fecha) >= hoy){ prox = i; return true; } return false; });
+      return '<div class="vm-sem" data-n="'+esc(b.k.slice(0,24))+'"><div class="vt-bh vt-c'+(mic && n===1 ? 3 : n%3)+'">'+esc(b.k)+'<span>'+fs.length+(fs.length===1 ? ' fecha' : ' fechas')+'</span></div>'+
+        fs.map(function(f,i){
+          var cls = "vm-f ac-f"+(prox>=0 && i<prox ? " ac-pas" : "")+(i===prox ? " ac-prox" : "");
+          return '<div class="'+cls+'">'+acChip(f.fecha)+'<div class="ac-p">'+cols.map(function(c){
+            var r = f.c[c.k];
+            return '<div class="ac-a"><span class="ac-l">'+esc(c.t)+(c.d ? '<small>'+esc(c.d)+'</small>' : '')+'</span><div class="ac-n">'+(r ? celdaAsg(r, ed) : '<b class="ac-v">—</b>')+'</div></div>';
+          }).join("")+'</div></div>';
+        }).join("")+'</div>';
     }).join("")+'</div>';
 }
 var ETQ = [["SG","Superintendente de Grupo / Siervo de Grupo","g"],["AG","Auxiliar de Grupo","g"],["ANC","Anciano","c"],["SM","Siervo Ministerial","c"],["PR","Precursor Regular","p"],["PAI","Precursor Auxiliar Indefinido","p"],["PA","Precursor Auxiliar","p"],["PE","Precursor Especial","p"]];
@@ -1643,16 +1708,30 @@ function htmlOrg(ed){
     }).join("")+'</div>';
 }
 function htmlFds(ed){
-  function par(r, rot, cls){ return '<div class="fd-p'+(cls||"")+'"><i>'+esc(rot || r.resp)+'</i>'+celdaAsg(r, ed)+'</div>'; }
+  function fila(izq, der, cls){ return '<div class="vm-f'+(cls||"")+'"><div>'+izq+'</div><div>'+der+'</div></div>'; }
+  function rot(t){ return '<span class="vm-ro">'+esc(t)+'</span>'; }
+  function persona(r){ return '<div class="vm-n">'+celdaAsg(r, ed)+'</div>'; }
+  // Dato guardado en el Detalle ("Congregación: La hacienda", "Canción: 141"): se puede editar
+  function dato(r){
+    var m = /^([^:]+):\s*(.*)$/.exec(r.detalle||""); if(!m) return "";
+    var cn = m[1]==="Canción", v = m[2], dd = ed && r.editable && /^(Canción|Congregación)$/.test(m[1]);
+    return fila(rot(m[1]), dd ? '<div class="vm-n"><input type="text" class="fdd" data-id="'+esc(r.id)+'" data-p="'+esc(m[1])+'" data-o="'+esc(r.detalle)+'" value="'+esc(v)+'" maxlength="'+(cn ? 3 : 80)+'"'+(cn ? ' inputmode="numeric" pattern="[0-9]*"' : '')+' aria-label="'+esc(m[1])+'" placeholder="'+(cn ? "N.º" : "Congregación")+'"></div>'
+      : (cn ? '<span class="vm-can">♫ '+esc(v||"—")+'</span>' : '<div class="vm-n"><b>'+esc(v||"—")+'</b></div>'));
+  }
+  var BANDAS = {"Orador":["Discurso público","vm-g"],"Tema":["Discurso público","vm-g"],"Conductor de la Atalaya":["Estudio de La Atalaya","vm-c"],"Lector":["Estudio de La Atalaya","vm-c"],"Oración final":["Cierre","vm-g"]};
   return '<div class="vm">'+cabVt("Reunión pública", "Fin de semana", "Programa para la reunión de fin de semana", prog[0].mes||"")+
-    agrupar(function(r){ return r.periodo; }).map(function(b,n){
-      var f = b.f, out = [];
-      for(var i=0; i<f.length; i++){ var r = f[i], nx = f[i+1];
-        if(r.resp==="Conductor de la Atalaya" && nx && nx.resp==="Lector"){ out.push(par(r)+par(nx)); i++; }
-        else if(/^(Orador|Tema)$/.test(r.resp) && /^[^:]+:\s/.test(r.detalle)){ var d = r.detalle.split(/:\s*/); out.push(par(r, null, r.resp==="Tema" ? " fd-w fd-q" : "")+'<div class="fd-p"><i>'+esc(d[0])+'</i><b>'+esc(d.slice(1).join(": "))+'</b></div>'); }
-        else out.push(par(r));
-      }
-      return '<div class="vm-sem" data-n="'+esc(b.k.slice(0,24))+'"><div class="vt-bh vt-ctr vt-c'+(n%2 ? 1 : 0)+'">'+esc(b.k)+'</div>'+out.map(function(x){ return '<div class="vm-f vt-r fd-r">'+x+'</div>'; }).join("")+'</div>';
+    agrupar(function(r){ return r.periodo; }).map(function(b){
+      var h = '<div class="vm-sem" data-n="'+esc(b.k.slice(0,24))+'"><div class="vm-h">'+esc(b.k)+'<span>Reunión pública</span></div>'+fila("Asignación", "Participante", " vm-col"), banda = "";
+      b.f.forEach(function(r){
+        var bd = BANDAS[r.resp.replace(/^Oración final$/i,"Oración final")];
+        if(bd && bd[0]!==banda){ banda = bd[0]; h += '<div class="vm-b '+bd[1]+'">'+esc(bd[0])+'</div>'; }
+        if(r.resp==="Tema"){
+          h += '<div class="vm-f fd-tema"><i>Tema</i>'+(ed && r.editable ? celdaAsg(r, ed) : '<b>'+esc(r.asignado||"—")+'</b>')+'</div>'+dato(r);
+        } else {
+          h += fila(rot(r.resp), persona(r)) + (/^(Orador|Tema)$/.test(r.resp) ? dato(r) : "");
+        }
+      });
+      return h+'</div>';
     }).join("")+'</div>';
 }
 function htmlMant(ed){
@@ -1740,7 +1819,7 @@ function cargarProg(){
     .then(function(j){ if(j.cambios && sec===secActual){ cargarArch(sec); cargarFilas(sec); } })
     .catch(function(e){ console.error(e); });
 }
-$("bedit").addEventListener("click", function(){ tomar(function(){ $("edaviso").textContent = secActual==="Grupos de servicio" ? "Puedes cambiar los nombres de los miembros y marcar sus etiquetas (SG, AG, ANC, SM, PR, PAI, PA, PE)." : "Solo puedes cambiar los nombres de las personas asignadas."; $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); }); });
+$("bedit").addEventListener("click", function(){ tomar(function(){ $("edaviso").textContent = secActual==="Grupos de servicio" ? "Puedes cambiar los nombres de los miembros y marcar sus etiquetas (SG, AG, ANC, SM, PR, PAI, PA, PE)." : secActual==="Reunión de Fin de Semana" ? "Puedes cambiar los nombres, el tema, la congregación y el número de canción." : "Solo puedes cambiar los nombres de las personas asignadas."; $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); }); });
 $("bcan").addEventListener("click", function(){ salirEdicion(); pintarProg(false); });
 $("sprog").addEventListener("click", function(e){
   var t = e.target.closest ? e.target.closest(".etq-t") : null; if(!t) return;
@@ -1751,6 +1830,15 @@ $("bgua").addEventListener("click", function(){
   var mapa = {}, orden = [];
   function fila(id){ if(!mapa[id]){ mapa[id] = {id:id}; orden.push(id); } return mapa[id]; }
   [].forEach.call(document.querySelectorAll("#sprog input.asg"), function(i){ if(i.value.trim() !== i.dataset.o){ var c = fila(i.dataset.id); c.asignado = i.value; c.antes = i.dataset.o; } });
+  var malCan = false;
+  [].forEach.call(document.querySelectorAll("#sprog input.fdd"), function(i){
+    var v = i.value.trim(), orig = i.dataset.o.replace(/^[^:]+:\s*/, "");
+    if(v === orig) return;
+    if(i.dataset.p==="Canción" && !/^\d{1,3}$/.test(v)) malCan = true;
+    if(i.dataset.p==="Congregación" && !v) malCan = "cong";
+    var c = fila(i.dataset.id); c.detalle = i.dataset.p+": "+v; c.antesDet = i.dataset.o;
+  });
+  if(malCan){ $("edmsg").textContent = malCan==="cong" ? "Escribe el nombre de la congregación." : "El número de canción debe tener de 1 a 3 dígitos."; $("edmsg").classList.remove("hide"); return; }
   [].forEach.call(document.querySelectorAll("#sprog .gp"), function(g){
     var sel = ETQ_K.filter(function(k){ var x = g.querySelector('[data-k="'+k+'"]'); return x && x.classList.contains("on"); });
     if(sel.join(",") !== g.dataset.t){ var c = fila(g.dataset.id); c.detalle = sel.length ? sel.join(" · ") : "—"; c.antesDet = g.dataset.d; }
@@ -1779,15 +1867,24 @@ $("ecom").addEventListener("click", function(){
 
 /* ---------- Notificaciones ---------- */
 function abrirNotif(){
-  $("nlista").innerHTML = '<p class="sub">Cargando…</p>'; ver("notif");
+  $("nlista").innerHTML = '<p class="sub">Cargando…</p>'; $("nlimp").classList.add("hide"); ver("notif");
   api({accion:"notificaciones"}).then(function(j){
     $("nlista").innerHTML = j.items.length ? j.items.map(function(n){
       return '<div class="uc"><b>'+esc(n.titulo)+'</b>'+(n.leida ? '' : ' <span class="tag">Nueva</span>')+'<div class="sub">'+esc(n.seccion)+' · '+esc(n.fecha)+'</div><p>'+esc(n.mensaje)+'</p></div>';
     }).join("") : '<div class="vac">'+ico("inbox")+' No tienes notificaciones</div>';
+    $("nlimp").classList.toggle("hide", !j.items.length);
     perfil.noLeidas = 0; badge();
     return api({accion:"leidas"});
   }).catch(function(e){ $("nlista").innerHTML = '<p class="msg">'+esc(e.message)+'</p>'; });
 }
+$("nlimp").addEventListener("click", function(){
+  if(!confirm("¿Borrar todas tus notificaciones? Esta acción no se puede deshacer.")) return;
+  var b = $("nlimp"); b.disabled = true;
+  api({accion:"limpiarNotif"}).then(function(){
+    $("nlista").innerHTML = '<div class="vac">'+ico("inbox")+' No tienes notificaciones</div>';
+    b.classList.add("hide"); perfil.noLeidas = 0; badge();
+  }).catch(function(e){ alert(e.message); }).then(function(){ b.disabled = false; });
+});
 /* ---------- Sonido y vibración ---------- */
 var pref = {son:"campana", vib:"corta", sis:false}, audio = null;
 try { Object.assign(pref, JSON.parse(localStorage.getItem("avisosPref"))||{}); } catch(e){}
@@ -2085,7 +2182,7 @@ $("reg").addEventListener("click", function(){
 actualizar();
 // Si ya había iniciado sesión en este teléfono, entra directo
 tok = leerSes();
-if(tok && CONFIG.apiUrl){ aviso("Entrando…"); entrar().then(function(){ if($("aviso").textContent==="Entrando…") $("aviso").classList.add("hide"); }); }
+if(tok && CONFIG.apiUrl){ cargaIni(); entrar().then(cargaFin); }
 </script>
 </body>
 </html>
