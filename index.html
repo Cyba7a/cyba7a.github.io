@@ -220,6 +220,51 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ac-n b{font-size:.95rem;font-weight:700;color:#0f172a;line-height:1.3}
 .ac-n b.ac-v{color:#cbd5e1;font-weight:600}
 .vm-f.ac-pas{opacity:.55}
+/* Mantenimiento: selector de mes + una tarjeta por tarea (se resalta lo que toca en el mes elegido) */
+.mt-bar-w{background:#fff;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:16px;padding:12px}
+.mt-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mt-mb{position:relative;min-height:42px;padding:0;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#334155;font-size:.8rem;font-weight:700}
+.mt-mb.sel{background:#0f172a;border-color:#0f172a;color:#f0cd7a}
+.mt-mb.hoy::after{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#e3ae3c}
+.mt-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.68rem;color:#64748b;align-items:center}
+.mt-lg span{display:inline-flex;align-items:center;gap:5px}.mt-lg i{width:10px;height:10px;border-radius:3px;background:#e3ae3c}.mt-lg i.h{border-radius:50%;width:7px;height:7px}
+.vm-f.mt-f,.vm-f.mt-g{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:11px 12px;align-items:center;border-left:3px solid transparent}
+.mt-f:last-child,.mt-g:last-child{border-bottom:0}
+.mt-d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 0;border-radius:10px;background:#0f172a;color:#fff;line-height:1}
+.mt-d small{font-size:.56rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#f0cd7a}
+.mt-d b{font-size:1.3rem;font-weight:800;margin:2px 0}
+.mt-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mt-n b{font-size:.95rem;font-weight:700;color:#0f172a;line-height:1.3}
+.mt-q{font-size:.72rem;color:#64748b;line-height:1.3}
+.mt-m{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:8px;padding:0 3px 0 1px}
+.mt-k{display:flex;align-items:center;justify-content:center;height:20px;border-radius:5px;background:#eef2f7;color:#94a3b8;font-size:.6rem;font-weight:800;font-style:normal}
+.mt-k.on{background:#e3ae3c;color:#1b1409}
+.mt-k.sel{outline:2px solid #0f172a;outline-offset:1px}
+.mt-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:10px}
+.mt-row .mt-m{margin-top:0}
+.mt-xx{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.mt-ed .mt-xx{grid-template-columns:minmax(0,1fr)}
+.mt-xl{display:block;margin-bottom:5px;font-size:.58rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#64748b}
+.mt-pc{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:0 4px 4px 0;padding:3px 10px 3px 3px;border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0;font-size:.78rem;font-weight:600;color:#0f172a}
+.mt-pc i{flex:none;width:22px;height:22px;border-radius:50%;background:#0f172a;color:#f0cd7a;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.6rem;font-weight:800}
+.mt-pc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-no{color:#94a3b8;font-size:.8rem;font-style:italic}
+.mt-st{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:.74rem;font-weight:800;white-space:nowrap}
+.mt-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mt-st.e1{background:#e0f2fe;color:#075985}.mt-st.e2{background:#fef3c7;color:#92400e}.mt-st.e3{background:#dcfce7;color:#166534}
+.mt-xs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:.78rem;color:#475569}
+.mt-ir{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mt-ir input{flex:1;min-width:0}
+.mt-del,.mt-add{flex:none;width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.mt-del{background:#f1f5f9;color:#475569}
+.mt-add{background:#0f172a;color:#f0cd7a}
+.mt-del .i,.mt-add .i{width:18px;height:18px}
+.mt-as:not(.multi) .mt-del{display:none}.mt-as.max .mt-add{display:none}
+.vm select.mt-es{display:block;width:100%;padding:9px 8px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:10px;font-size:16px}
+@media (min-width:600px){.mt-row{grid-template-columns:minmax(210px,1.1fr) minmax(0,1.3fr) 150px;align-items:start}.mt-xx,.mt-ed .mt-xx{display:contents}}
+.vm-f.mt-on{border-left-color:#e3ae3c;background:#fffbf0}
+.vm-f.mt-on .mt-d{background:#e3ae3c;color:#1b1409}.vm-f.mt-on .mt-d small{color:#1b1409}
+.mt-vac{display:flex;align-items:center;gap:10px;padding:16px 14px;color:#64748b;font-size:.88rem}.mt-vac .i{width:20px;height:20px;flex:none}
+@media (prefers-reduced-motion:reduce){.mt-mb{transition:none}}
 .vm-f.ac-prox{border-left-color:#e3ae3c;background:#fffbf0}
 .ac-prox .ac-d{background:#e3ae3c;color:#1b1409}
 .ac-prox .ac-d small{color:#1b1409}
@@ -236,6 +281,25 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .dtb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.dtb button,#doced .tabs button{padding:8px 11px;font-size:.8rem}
 button.act{box-shadow:inset 0 0 0 2px #e3ae3c}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.tabs button{flex:none;padding:8px 12px;font-size:.8rem}
+/* Filtro de semanas: lista desplegable + borrar filtro + selección múltiple */
+.fsem{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.fsb{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-radius:12px;font-size:.92rem;text-align:left}
+.fsb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsb .i{width:18px;height:18px;flex:none;transition:transform .2s}
+.fsb[aria-expanded=true] .i{transform:rotate(180deg)}
+.fsi{flex:none;width:48px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:12px}
+.fsi .i{width:21px;height:21px}
+.fsi:disabled{opacity:.4}
+.fsp{margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:var(--fld);max-height:46vh;overflow-y:auto;padding:4px}
+.fsr{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:var(--tx);font:inherit;text-align:left}
+.fsr.on{background:rgba(227,174,60,.14)}
+.fsk{flex:none;width:20px;height:20px;border:2px solid var(--mu);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#1b1409}
+.fsp.multi .fsk{border-radius:6px}
+.fsr.on .fsk{background:#e3ae3c;border-color:#e3ae3c}
+.fsk .i{width:12px;height:12px;stroke-width:3.5;opacity:0}.fsr.on .fsk .i{opacity:1}
+.fsd{width:100%;margin-top:4px;padding:11px;border-radius:9px;font-weight:700}
+.fsp:not(.multi) .fsd{display:none}
+@media (prefers-reduced-motion:reduce){.fsb .i{transition:none}}
 button,.btnlnk{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
 button:not(:disabled):active,.btnlnk:active{transform:scale(.95);filter:brightness(1.25);box-shadow:0 0 0 3px rgba(227,174,60,.35)}
 body.oro button:not(:disabled):active{box-shadow:0 0 0 3px rgba(227,174,60,.4)}
@@ -477,7 +541,13 @@ var P = {
  med:'<path d="M12 11v4"/><path d="M14 13h-4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M18 6v14"/><path d="M6 6v14"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
  spk:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
  wr:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
- net:'<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>'
+ net:'<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+ fltx:'<path d="M13.013 3H2l8 9.46V19l4 2v-8.54l.9-1.055"/><path d="m22 3-5 5"/><path d="m17 3 5 5"/>',
+ fltl:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+ chv:'<path d="m6 9 6 6 6-6"/>',
+ chk:'<path d="M20 6 9 17l-5-5"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
 };
 function ico(n){ return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'; }
 function ponIco(sel, n){ [].forEach.call(document.querySelectorAll(sel), function(e){ e.innerHTML = ico(n); }); }
@@ -903,8 +973,46 @@ function parsearMantRes(items){
   });
   return filas.length ? {ok:true, filas:filas} : {ok:false};
 }
+/* Mantenimiento (modelo anual): tres columnas — tarea, frecuencia y meses —, agrupadas por categoría (Estructura, Sistemas y equipos, Seguridad) */
+function parsearMantModelo(items){
+  var MES3 = "ene feb mar abr may jun jul ago sep oct nov dic".split(" ");
+  var VECES = {anual:1, semestral:2, cuatrimestral:3, trimestral:4, bimestral:6, mensual:12};
+  function norm(t){ return String(t).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); }
+  function veces(n){ var m = /^cada (\d+) (mes|meses|ano|anos)$/.exec(n); return VECES[n] || (m ? (/^ano/.test(m[2]) ? 1 : Math.max(1, Math.round(12/+m[1]))) : 0); }
+  var nom = [], frs = [], mes = [];
+  items.filter(function(i){ return String(i.s).trim(); }).forEach(function(i){
+    var n = norm(i.s), k = MES3.indexOf(n.slice(0,3).replace("set","sep"));
+    if(i.x < 100) nom.push(i);
+    else if(i.x < 280 && veces(n)) frs.push({y:i.y, t:String(i.s).trim(), c:veces(n)});
+    else if(i.x >= 270 && k>=0 && n.length>=3) mes.push({y:i.y, k:k});
+  });
+  if(frs.length < 3 || !mes.length) return {ok:false};
+  var porY = function(a,b){ return a.y-b.y || (a.x||0)-(b.x||0); };
+  frs.sort(porY); mes.sort(porY); nom.sort(porY);
+  var tareas = frs.map(function(f){ return {y:f.y, frec:f.t, c:f.c, nombre:[], meses:[]}; }), cats = [];
+  nom.forEach(function(i){   // un nombre pertenece a la tarea con frecuencia en su misma fila; si no hay ninguna, es una categoría
+    var k = -1, d = 18; tareas.forEach(function(t,j){ var dd = Math.abs(t.y-i.y); if(dd<d){ d = dd; k = j; } });
+    var t = String(i.s).trim();
+    if(k>=0) tareas[k].nombre.push(t);
+    else if(cats.length && Math.abs(cats[cats.length-1].y-i.y)<4) cats[cats.length-1].t += " "+t;
+    else cats.push({y:i.y, t:t});
+  });
+  if(mes.length === tareas.reduce(function(a,t){ return a+t.c; }, 0)){   // los meses aparecen en el mismo orden que las tareas: cada tarea toma los suyos
+    var q = 0; tareas.forEach(function(t){ for(var j=0; j<t.c; j++) t.meses.push(mes[q++].k); });
+  } else mes.forEach(function(m){   // si no cuadran, cada mes va a la tarea más cercana
+    var b = 0; tareas.forEach(function(t,j){ if(Math.abs(m.y-t.y)/(t.c+1) < Math.abs(m.y-tareas[b].y)/(tareas[b].c+1)) b = j; });
+    tareas[b].meses.push(m.k);
+  });
+  var filas = tareas.filter(function(t){ return t.nombre.length; }).map(function(t){
+    var cat = "Tareas"; cats.forEach(function(c){ if(c.y <= t.y) cat = c.t; });
+    var marcas = "............".split(""); t.meses.forEach(function(k){ marcas[k] = "x"; });
+    return {periodo:cat, fecha:marcas.join(""), resp:t.nombre.join(" ").replace(/\s+/g," ").trim(), detalle:"Frecuencia: "+t.frec, asignado:"", editable:true};
+  });
+  return filas.length ? {ok:true, filas:filas} : {ok:false};
+}
 /* Calendario anual: una fila por tarea, con una marca por mes en «fecha» (. = no toca, x = programado, O = este mes) */
 function parsearMant(items){
+  var modelo = parsearMantModelo(items); if(modelo.ok) return modelo;
   var lineas = lineasPdf(items), filas = [], grupo = "", xs = [], resumen = false;
   "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split(" ").forEach(function(m,k){ var it = items.filter(function(i){ return String(i.s).trim()===m; })[0]; xs[k] = it ? it.x+it.w/2 : null; });
   if(xs.some(function(x){ return x===null; })) return parsearMantRes(items);
@@ -1437,11 +1545,39 @@ $("filtro").addEventListener("input", function(e){
   var q = e.target.value.toLowerCase().trim();
   [].forEach.call(document.querySelectorAll("#sprog .vm-f:not(.vm-col), #sprog .pr"), function(f){ f.classList.toggle("hide", !!q && f.textContent.toLowerCase().indexOf(q)<0); });
 });
-$("filtro").addEventListener("click", function(e){
-  var t = e.target.dataset.t; if(t===undefined) return;
-  [].forEach.call(document.querySelectorAll("#sprog .vm-sem, #sprog .uc"), function(b,i){ b.classList.toggle("hide", t!=="-1" && +t!==i); });
+/* Filtro de semanas: sin selección se ven todas; con una o varias seleccionadas solo esas */
+var FS = {sel:[], multi:false, open:false};
+function fsAplicar(){
+  var filas = document.querySelectorAll("#fsp .fsr"), bl = document.querySelectorAll("#sprog .vm-sem, #sprog .uc");
+  [].forEach.call(bl, function(b,i){ b.classList.toggle("hide", FS.sel.length>0 && FS.sel.indexOf(i)<0); });
+  [].forEach.call(filas, function(f){ var on = FS.sel.indexOf(+f.dataset.i)>=0; f.classList.toggle("on", on); f.setAttribute("aria-selected", on ? "true" : "false"); });
+  var l = $("fsl"); if(l) l.textContent = !FS.sel.length ? "Todas las semanas" : FS.sel.length===1 ? filas[FS.sel[0]].querySelector(".fst").textContent : FS.sel.length+" semanas";
+  var x = $("fsx"); if(x) x.disabled = !FS.sel.length;
   encabezadosMes();
+}
+function fsAbrir(si){
+  FS.open = si; var p = $("fsp"), b = $("fsb"); if(!p) return;
+  p.classList.toggle("hide", !si); b.setAttribute("aria-expanded", si ? "true" : "false");
+}
+$("filtro").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button") : null; if(!b) return;
+  if(b.id==="fsb"){ fsAbrir(!FS.open); return; }
+  if(b.id==="fsx"){ FS.sel = []; fsAplicar(); fsAbrir(false); return; }
+  if(b.id==="fsd"){ fsAbrir(false); return; }
+  if(b.id==="fsm"){
+    FS.multi = !FS.multi; b.setAttribute("aria-pressed", FS.multi ? "true" : "false"); b.classList.toggle("act", FS.multi);
+    $("fsp").classList.toggle("multi", FS.multi); $("fsp").setAttribute("aria-multiselectable", FS.multi ? "true" : "false");
+    if(FS.multi) fsAbrir(true);
+    return;
+  }
+  if(b.classList.contains("fsr")){
+    var i = +b.dataset.i, k = FS.sel.indexOf(i);
+    if(FS.multi){ if(k>=0) FS.sel.splice(k,1); else { FS.sel.push(i); FS.sel.sort(function(x,y){ return x-y; }); } }
+    else { FS.sel = k>=0 && FS.sel.length===1 ? [] : [i]; fsAbrir(false); }
+    fsAplicar();
+  }
 });
+document.addEventListener("click", function(e){ if(FS.open && !$("filtro").contains(e.target)) fsAbrir(false); });
 /* Oculta el encabezado de un mes cuando el filtro dejó oculta todas sus semanas */
 function encabezadosMes(){
   [].forEach.call(document.querySelectorAll("#sprog .vm"), function(m){
@@ -1734,16 +1870,92 @@ function htmlFds(ed){
       return h+'</div>';
     }).join("")+'</div>';
 }
+var MT = {k:(new Date()).getMonth()};   // mes elegido: por defecto, el mes actual
+var MT_M3 = "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split(" "), MT_L = "EFMAMJJASOND".split("");
+function mtFrec(t){   // «Frecuencia: Cada 6 meses» → {n:6, u:"meses"}
+  var q = String(t||"").replace(/^Frecuencia:\s*/i,"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+  var T = {anual:[1,"año"], semestral:[6,"meses"], cuatrimestral:[4,"meses"], trimestral:[3,"meses"], bimestral:[2,"meses"], mensual:[1,"mes"]}, m = /^cada (\d+) (mes|meses|ano|anos)$/.exec(q);
+  if(T[q]) return {n:T[q][0], u:T[q][1]};
+  if(m) return {n:+m[1], u:/^ano/.test(m[2]) ? (+m[1]===1 ? "año" : "años") : (+m[1]===1 ? "mes" : "meses")};
+  return null;
+}
+var MT_EST = ["En curso","En pausa","Completo"];
+function mtBase(d){ return String(d||"").replace(/\s*·\s*Estado:.*$/,""); }   // «Frecuencia: Anual · Estado: En pausa» → «Frecuencia: Anual»
+function mtEstado(d){ var m = /·\s*Estado:\s*(.+)$/.exec(String(d||"")), e = m ? m[1].trim() : ""; return MT_EST.indexOf(e)>=0 ? e : "En curso"; }
+function mtPers(a){ return String(a||"").split(" / ").map(function(x){ return x.trim(); }).filter(Boolean); }
+function mtIni(n){ var w = n.split(/\s+/); return ((w[0]||"").charAt(0)+(w.length>1 ? w[1].charAt(0) : "")).toUpperCase(); }
+function mtPill(e){ return '<span class="mt-st e'+(MT_EST.indexOf(e)+1)+'">'+esc(e)+'</span>'; }
+function mtChip(t){ var f = mtFrec(t); return '<div class="mt-d" role="img" aria-label="'+esc(String(t||"").replace(/^Frecuencia:\s*/i,""))+'">'+(f ? '<small>cada</small><b>'+f.n+'</b><small>'+f.u+'</small>' : '<b>•</b>')+'</div>'; }
+function mtInp(v){ return '<div class="mt-ir"><input type="text" class="asg mt-ai" value="'+esc(v)+'" maxlength="80" aria-label="Asignado a" placeholder="Nombre"><button type="button" class="mt-del" aria-label="Quitar esta persona" title="Quitar">'+ico("x")+'</button></div>'; }
+function mtAsignados(r, ed){
+  if(ed && r.editable){
+    var ps = mtPers(r.asignado); if(!ps.length) ps = [""];
+    return '<div class="mt-as'+(ps.length>1 ? " multi" : "")+(ps.length>=6 ? " max" : "")+'" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'">'+ps.map(mtInp).join("")+'<button type="button" class="mt-add" aria-label="Añadir otra persona" title="Añadir persona">'+ico("plus")+'</button></div>';
+  }
+  var l = mtPers(r.asignado);
+  return l.length ? l.map(function(n){ return '<span class="mt-pc"><i>'+esc(mtIni(n))+'</i><span>'+esc(n)+'</span></span>'; }).join("") : '<span class="mt-no">Sin asignar</span>';
+}
+function mtEstadoCol(r, ed){
+  if(ed && r.editable) return '<select class="mt-es" data-id="'+esc(r.id)+'" data-o="'+esc(r.detalle)+'" aria-label="Estado">'+MT_EST.map(function(e){ return '<option'+(e===mtEstado(r.detalle) ? " selected" : "")+'>'+e+'</option>'; }).join("")+'</select>';
+  return mtPill(mtEstado(r.detalle));
+}
 function htmlMant(ed){
-  var M3 = "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split(" "), act = prog.filter(function(r){ return r.fecha.indexOf("O")>=0; }), k = act.length ? act[0].fecha.indexOf("O") : -1;
-  return '<div class="vm">'+cabVt("Salón del Reino", "Mantenimiento", "Calendario anual de mantenimiento", "Periodo: "+(prog[0].mes||""))+
-    (act.length ? '<div class="vm-sem" data-n="Tareas del mes"><div class="vt-bh vt-c3">Tareas de '+(k>=0 ? NMES[k] : "este mes")+'<span>'+act.length+' tareas</span></div>'+
-      act.map(function(r){ return '<div class="vm-f vt-r vt-z" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div><b>'+esc(r.resp)+'</b><br><i>'+esc(r.detalle)+'</i></div><div>'+celdaAsg(r, ed)+'</div></div>'; }).join("")+'</div>' : "")+
-    agrupar(function(r){ return r.periodo; }).map(function(g){
-      return '<div class="vm-sem" data-n="'+esc(g.k.slice(0,20))+'"><div class="vt-bh vt-c4">'+esc(g.k)+'</div><div class="mt-sc"><table class="mt"><tr><th>Área / Equipo</th><th>Frecuencia</th>'+M3.map(function(m){ return '<th class="mt-c">'+m+'</th>'; }).join("")+'</tr>'+
-        g.f.map(function(r){ return '<tr><td>'+esc(r.resp)+'</td><td>'+esc(r.detalle.replace(/^Frecuencia:\s*/,""))+'</td>'+r.fecha.split("").map(function(c){ return '<td class="mt-c'+(c==="x" ? " mt-x" : c==="O" ? " mt-o" : "")+'"></td>'; }).join("")+'</tr>'; }).join("")+'</table></div></div>';
+  var hoy = (new Date()).getMonth(), cats = agrupar(function(r){ return r.periodo; });
+  return '<div class="vm mt-r">'+cabVt("Salón del Reino", "Mantenimiento", "Calendario anual de mantenimiento", "Periodo: "+(prog[0].mes||""))+
+    '<div class="mt-bar-w"><div class="mt-bar" role="group" aria-label="Mes">'+MT_M3.map(function(m,k){ return '<button type="button" class="mt-mb'+(k===hoy ? " hoy" : "")+'" data-m="'+k+'" aria-pressed="false" aria-label="'+NMES[k]+(k===hoy ? " (mes actual)" : "")+'">'+m+'</button>'; }).join("")+'</div>'+
+      '<div class="mt-lg"><span><i></i>Se hace ese mes</span><span><i class="h"></i>Mes actual</span></div></div>'+
+    '<div class="vm-sem mt-top" data-n="Tareas del mes"><div class="vt-bh vt-c3"><b class="mt-tt"></b><span class="mt-tc"></span></div><div class="mt-tl"></div></div>'+
+    cats.map(function(g,n){
+      return '<div class="vm-sem" data-n="'+esc(g.k.slice(0,24))+'"><div class="vt-bh vt-c'+([4,2,0,1][n%4])+'">'+esc(g.k)+'<span>'+g.f.length+(g.f.length===1 ? ' tarea' : ' tareas')+'</span></div>'+
+        g.f.map(function(r){
+          var base = mtBase(r.detalle), est = mtEstado(r.detalle), editar = ed && r.editable;
+          var meses = r.fecha.split("").map(function(c,k){ return c!=="." ? NMES[k] : ""; }).filter(Boolean);
+          return '<div class="vm-f mt-f'+(editar ? " mt-ed" : "")+'" data-f="'+esc(r.fecha)+'" data-n="'+esc(r.resp)+'" data-c="'+esc(g.k)+'" data-q="'+esc(base)+'" data-a="'+esc(r.asignado)+'" data-e="'+esc(est)+'">'+mtChip(base)+
+            '<div class="mt-n"><b>'+esc(r.resp)+'</b><span class="mt-q">'+esc(base.replace(/^Frecuencia:\s*/,""))+'</span>'+
+            '<div class="mt-row"><div><span class="mt-xl">Meses</span><div class="mt-m" role="img" aria-label="Meses: '+esc(meses.join(", ")||"ninguno")+'">'+r.fecha.split("").map(function(c,k){ return '<i class="mt-k'+(c!=="." ? " on" : "")+'" data-m="'+k+'">'+MT_L[k]+'</i>'; }).join("")+'</div></div>'+
+              '<div class="mt-xx"><div class="mt-xc"><span class="mt-xl">Asignado a</span>'+mtAsignados(r, ed)+'</div><div class="mt-xc"><span class="mt-xl">Estado</span>'+mtEstadoCol(r, ed)+'</div></div></div>'+
+            '</div></div>';
+        }).join("")+'</div>';
     }).join("")+'</div>';
 }
+/* Al elegir un mes: se resaltan sus tareas y se arma la lista «Tareas de …» */
+function mtMes(raiz, k){
+  var hoy = (new Date()).getMonth(), h = "", n = 0;
+  [].forEach.call(raiz.querySelectorAll(".mt-mb"), function(b){ var on = +b.dataset.m===k; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  [].forEach.call(raiz.querySelectorAll(".mt-f"), function(t){
+    var toca = t.dataset.f.charAt(k)!=="." && t.dataset.f.charAt(k)!=="";
+    t.classList.toggle("mt-on", toca);
+    [].forEach.call(t.querySelectorAll(".mt-k"), function(c){ c.classList.toggle("sel", +c.dataset.m===k); });
+    if(toca){
+      var ps = mtPers(t.dataset.a);
+      n++; h += '<div class="vm-f mt-g">'+mtChip(t.dataset.q)+'<div class="mt-n"><b>'+esc(t.dataset.n)+'</b><span class="mt-q">'+esc(t.dataset.c)+' · '+esc(t.dataset.q.replace(/^Frecuencia:\s*/,""))+'</span>'+
+        '<div class="mt-xs">'+mtPill(t.dataset.e)+(ps.length ? '<span>'+esc(ps.join(", "))+'</span>' : '<span class="mt-no">Sin asignar</span>')+'</div></div></div>';
+    }
+  });
+  raiz.querySelector(".mt-tt").textContent = "Tareas de "+NMES[k]+(k===hoy ? " · este mes" : "");
+  raiz.querySelector(".mt-tc").textContent = n+(n===1 ? " tarea" : " tareas");
+  raiz.querySelector(".mt-tl").innerHTML = h || '<div class="mt-vac">'+ico("inbox")+' No hay tareas programadas en '+NMES[k]+'</div>';
+}
+function mtIniciar(){
+  [].forEach.call(document.querySelectorAll("#sprog .mt-r"), function(r){ mtMes(r, MT.k); });
+  var q = $("busca"); if(q && q.value) q.dispatchEvent(new Event("input", {bubbles:true}));
+}
+function mtEstadoAs(box){   // muestra u oculta los botones − y + según cuántas personas hay
+  var n = box.querySelectorAll(".mt-ir").length; box.classList.toggle("multi", n>1); box.classList.toggle("max", n>=6);
+}
+$("sprog").addEventListener("click", function(e){
+  var t = e.target.closest ? e.target.closest(".mt-mb, .mt-add, .mt-del") : null; if(!t) return;
+  if(t.classList.contains("mt-mb")){ MT.k = +t.dataset.m; mtIniciar(); return; }
+  var box = t.closest(".mt-as"); if(!box) return;
+  if(t.classList.contains("mt-add")){
+    if(box.querySelectorAll(".mt-ir").length>=6) return;
+    var d = document.createElement("div"); d.innerHTML = mtInp(""); t.parentNode.insertBefore(d.firstChild, t);
+    mtEstadoAs(box); var li = box.querySelectorAll("input.mt-ai"); li[li.length-1].focus();
+  } else {
+    var f = t.closest(".mt-ir"); if(box.querySelectorAll(".mt-ir").length>1) f.parentNode.removeChild(f);
+    mtEstadoAs(box);
+  }
+});
 function htmlMes(ed){
   if(secActual === "Vida y Ministerio Cristianos" && prog.every(function(r){ return (/^\d+\. /.test(r.resp) && /^(Tesoros|Seamos|Nuestra).* · \d+ min/.test(r.detalle)) || /^(Presidente|Oración inicial|Oración final|Lector|Canción|Palabras de introducción|Palabras de conclusión)$/.test(r.resp); })) return htmlVyM(ed);
   if(secActual === "Programa de Predicación" && prog.every(function(r){ return r.detalle.indexOf(" | ")>=0; })) return htmlPred(ed);
@@ -1761,8 +1973,15 @@ function pintarProg(ed){
   todo.forEach(function(r){ if(meses.indexOf(r.mes)<0) meses.push(r.mes); });
   $("sprog").innerHTML = meses.map(function(m){ prog = todo.filter(function(r){ return r.mes===m; }); return htmlMes(ed); }).join("");
   prog = todo;
+  mtIniciar();
   var bl = document.querySelectorAll("#sprog .vm-sem, #sprog .uc");
-  $("filtro").innerHTML = '<input type="text" id="busca" placeholder="Buscar nombre o asignación…" aria-label="Buscar">'+(bl.length>1 ? '<div class="tabs"><button class="sec" data-t="-1">Todas</button>'+[].map.call(bl, function(b,i){ var t = b.querySelector(".vm-h, .ph"), n = b.dataset.n; return '<button class="sec" data-t="'+i+'">'+esc(n || (t.firstChild||t).textContent.slice(0,22))+'</button>'; }).join("")+'</div>' : "");
+  FS = {sel:[], multi:false, open:false};
+  var filas = [].map.call(bl, function(b,i){ var t = b.querySelector(".vm-h, .ph"), n = b.dataset.n; return '<button type="button" class="fsr" role="option" aria-selected="false" data-i="'+i+'"><span class="fsk">'+ico("chk")+'</span><span class="fst">'+esc(n || (t.firstChild||t).textContent.slice(0,30))+'</span></button>'; }).join("");
+  $("filtro").innerHTML = '<input type="text" id="busca" placeholder="Buscar nombre o asignación…" aria-label="Buscar">'+(bl.length>1 ?
+    '<div class="fsem"><button type="button" class="sec fsb" id="fsb" aria-haspopup="listbox" aria-expanded="false" aria-controls="fsp"><span id="fsl">Todas las semanas</span>'+ico("chv")+'</button>'+
+    '<button type="button" class="sec fsi" id="fsx" aria-label="Borrar filtro de semanas" title="Borrar filtro" disabled>'+ico("fltx")+'</button>'+
+    '<button type="button" class="sec fsi" id="fsm" aria-label="Seleccionar varias semanas" aria-pressed="false" title="Seleccionar varias">'+ico("fltl")+'</button></div>'+
+    '<div class="fsp hide" id="fsp" role="listbox" aria-label="Semanas">'+filas+'<button type="button" class="sec fsd" id="fsd">Listo</button></div>' : "");
 }
 function htmlGen(ed){
   var lista = {}, ant = null;   // una lista (grupos, equipos…) repite el mismo rótulo en filas seguidas: no se parte en bloques
@@ -1819,7 +2038,7 @@ function cargarProg(){
     .then(function(j){ if(j.cambios && sec===secActual){ cargarArch(sec); cargarFilas(sec); } })
     .catch(function(e){ console.error(e); });
 }
-$("bedit").addEventListener("click", function(){ tomar(function(){ $("edaviso").textContent = secActual==="Grupos de servicio" ? "Puedes cambiar los nombres de los miembros y marcar sus etiquetas (SG, AG, ANC, SM, PR, PAI, PA, PE)." : secActual==="Reunión de Fin de Semana" ? "Puedes cambiar los nombres, el tema, la congregación y el número de canción." : "Solo puedes cambiar los nombres de las personas asignadas."; $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); }); });
+$("bedit").addEventListener("click", function(){ tomar(function(){ $("edaviso").textContent = secActual==="Grupos de servicio" ? "Puedes cambiar los nombres de los miembros y marcar sus etiquetas (SG, AG, ANC, SM, PR, PAI, PA, PE)." : secActual==="Reunión de Fin de Semana" ? "Puedes cambiar los nombres, el tema, la congregación y el número de canción." : secActual==="Tareas de Mantenimiento" ? "Puedes asignar una o varias personas a cada tarea (botón +) y cambiar su estado." : "Solo puedes cambiar los nombres de las personas asignadas."; $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); }); });
 $("bcan").addEventListener("click", function(){ salirEdicion(); pintarProg(false); });
 $("sprog").addEventListener("click", function(e){
   var t = e.target.closest ? e.target.closest(".etq-t") : null; if(!t) return;
@@ -1829,8 +2048,17 @@ $("sprog").addEventListener("keydown", function(e){ if((e.key==="Enter" || e.key
 $("bgua").addEventListener("click", function(){
   var mapa = {}, orden = [];
   function fila(id){ if(!mapa[id]){ mapa[id] = {id:id}; orden.push(id); } return mapa[id]; }
-  [].forEach.call(document.querySelectorAll("#sprog input.asg"), function(i){ if(i.value.trim() !== i.dataset.o){ var c = fila(i.dataset.id); c.asignado = i.value; c.antes = i.dataset.o; } });
+  [].forEach.call(document.querySelectorAll("#sprog input.asg:not(.mt-ai)"), function(i){ if(i.value.trim() !== i.dataset.o){ var c = fila(i.dataset.id); c.asignado = i.value; c.antes = i.dataset.o; } });
   var malCan = false;
+  [].forEach.call(document.querySelectorAll("#sprog .mt-as"), function(b){   // Mantenimiento: varias personas por tarea, separadas con « / »
+    var v = [].map.call(b.querySelectorAll("input.mt-ai"), function(i){ return i.value.replace(/\s*\/\s*/g," ").replace(/\s+/g," ").trim(); }).filter(Boolean).join(" / ");
+    if(v === b.dataset.o) return;
+    if(v.length > 240) malCan = "largo";
+    var c = fila(b.dataset.id); c.asignado = v; c.antes = b.dataset.o;
+  });
+  [].forEach.call(document.querySelectorAll("#sprog select.mt-es"), function(x){
+    if(x.value !== mtEstado(x.dataset.o)){ var c = fila(x.dataset.id); c.detalle = "Estado: "+x.value; c.antesDet = x.dataset.o; }
+  });
   [].forEach.call(document.querySelectorAll("#sprog input.fdd"), function(i){
     var v = i.value.trim(), orig = i.dataset.o.replace(/^[^:]+:\s*/, "");
     if(v === orig) return;
@@ -1838,7 +2066,7 @@ $("bgua").addEventListener("click", function(){
     if(i.dataset.p==="Congregación" && !v) malCan = "cong";
     var c = fila(i.dataset.id); c.detalle = i.dataset.p+": "+v; c.antesDet = i.dataset.o;
   });
-  if(malCan){ $("edmsg").textContent = malCan==="cong" ? "Escribe el nombre de la congregación." : "El número de canción debe tener de 1 a 3 dígitos."; $("edmsg").classList.remove("hide"); return; }
+  if(malCan){ $("edmsg").textContent = malCan==="largo" ? "Hay demasiados nombres en una tarea. Quita alguno o acórtalos." : malCan==="cong" ? "Escribe el nombre de la congregación." : "El número de canción debe tener de 1 a 3 dígitos."; $("edmsg").classList.remove("hide"); return; }
   [].forEach.call(document.querySelectorAll("#sprog .gp"), function(g){
     var sel = ETQ_K.filter(function(k){ var x = g.querySelector('[data-k="'+k+'"]'); return x && x.classList.contains("on"); });
     if(sel.join(",") !== g.dataset.t){ var c = fila(g.dataset.id); c.detalle = sel.length ? sel.join(" · ") : "—"; c.antesDet = g.dataset.d; }
