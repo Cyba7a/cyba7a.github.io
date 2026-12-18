@@ -259,6 +259,23 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .mt-add{background:#0f172a;color:#f0cd7a}
 .mt-del .i,.mt-add .i{width:18px;height:18px}
 .mt-as:not(.multi) .mt-del{display:none}.mt-as.max .mt-add{display:none}
+/* Personas por mes: lectura (una fila por mes) y edición (un bloque por mes) */
+.mt-pm{display:flex;flex-direction:column;gap:4px}
+.mt-mr{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;padding:3px 6px 3px 4px;border-radius:8px}
+.mt-mr.sel{background:#fffbf0;box-shadow:inset 3px 0 0 #e3ae3c}
+.mt-mn{display:inline-flex;align-items:center;justify-content:center;height:24px;border-radius:6px;background:#eef2f7;color:#475569;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.mt-mr.sel .mt-mn{background:#0f172a;color:#f0cd7a}
+.mt-mp{min-width:0;display:flex;flex-wrap:wrap;align-items:center}
+.mt-mp .mt-pc{margin-bottom:2px}
+.mt-mm{display:flex;flex-direction:column;gap:8px}
+.mt-mm .mt-as{padding:8px 10px 4px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.mt-ah{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.mt-ah b{font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#0f172a}
+.mt-ah .mt-add{width:32px;height:32px}
+.mt-mb.mt-todos{grid-column:1/-1;min-height:38px}
+.mt-top.mt-nomes{display:none!important}   /* sin mes elegido no hay cuadro «Tareas de…» */
+.mt-xx:has(.mt-pm){grid-template-columns:minmax(0,1fr)}   /* en el teléfono, el Estado va debajo para que los nombres se lean completos */
+.mt-cp{align-self:flex-start;padding:7px 12px;border-radius:999px;border:1px dashed #94a3b8;background:#f8fafc;color:#334155;font-size:.74rem;font-weight:700}
 .vm select.mt-es{display:block;width:100%;padding:9px 8px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:10px;font-size:16px}
 @media (min-width:600px){.mt-row{grid-template-columns:minmax(210px,1.1fr) minmax(0,1.3fr) 150px;align-items:start}.mt-xx,.mt-ed .mt-xx{display:contents}}
 .vm-f.mt-on{border-left-color:#e3ae3c;background:#fffbf0}
@@ -786,7 +803,7 @@ function abrirPerfil(){
 /* ---------- Sección y comentarios ---------- */
 function cerrarS89(){ var b = $("s89sel"); b.classList.add("hide"); b.innerHTML = ""; }
 function abrirSeccion(n){
-  secActual = n;
+  secActual = n; MT.k = -1;
   $("stit").textContent = n;
   $("sacc").textContent = "Tu acceso: " + perfil.acceso;
   $("sedit").classList.toggle("hide", perfil.acceso!=="Editor"); salirEdicion();
@@ -1552,7 +1569,7 @@ function fsAplicar(){
   [].forEach.call(bl, function(b,i){ b.classList.toggle("hide", FS.sel.length>0 && FS.sel.indexOf(i)<0); });
   [].forEach.call(filas, function(f){ var on = FS.sel.indexOf(+f.dataset.i)>=0; f.classList.toggle("on", on); f.setAttribute("aria-selected", on ? "true" : "false"); });
   var l = $("fsl"); if(l) l.textContent = !FS.sel.length ? "Todas las semanas" : FS.sel.length===1 ? filas[FS.sel[0]].querySelector(".fst").textContent : FS.sel.length+" semanas";
-  var x = $("fsx"); if(x) x.disabled = !FS.sel.length;
+  var x = $("fsx"); if(x) x.disabled = !FS.sel.length && !(MT.k>=0 && document.querySelector("#sprog .mt-r"));
   encabezadosMes();
 }
 function fsAbrir(si){
@@ -1562,7 +1579,7 @@ function fsAbrir(si){
 $("filtro").addEventListener("click", function(e){
   var b = e.target.closest ? e.target.closest("button") : null; if(!b) return;
   if(b.id==="fsb"){ fsAbrir(!FS.open); return; }
-  if(b.id==="fsx"){ FS.sel = []; fsAplicar(); fsAbrir(false); return; }
+  if(b.id==="fsx"){ FS.sel = []; MT.k = -1; mtIniciar(); fsAplicar(); fsAbrir(false); return; }
   if(b.id==="fsd"){ fsAbrir(false); return; }
   if(b.id==="fsm"){
     FS.multi = !FS.multi; b.setAttribute("aria-pressed", FS.multi ? "true" : "false"); b.classList.toggle("act", FS.multi);
@@ -1574,6 +1591,7 @@ $("filtro").addEventListener("click", function(e){
     var i = +b.dataset.i, k = FS.sel.indexOf(i);
     if(FS.multi){ if(k>=0) FS.sel.splice(k,1); else { FS.sel.push(i); FS.sel.sort(function(x,y){ return x-y; }); } }
     else { FS.sel = k>=0 && FS.sel.length===1 ? [] : [i]; fsAbrir(false); }
+    if(MT.k<0 && mtTopIdx().some(function(j){ return FS.sel.indexOf(j)>=0; })){ MT.k = (new Date()).getMonth(); mtIniciar(); }   // «Tareas del mes» sin mes elegido: se usa el mes actual
     fsAplicar();
   }
 });
@@ -1870,7 +1888,7 @@ function htmlFds(ed){
       return h+'</div>';
     }).join("")+'</div>';
 }
-var MT = {k:(new Date()).getMonth()};   // mes elegido: por defecto, el mes actual
+var MT = {k:-1};   // mes elegido (0 = enero… 11 = diciembre); -1 = todos los meses: no hay mes resaltado ni cuadro «Tareas de…»
 var MT_M3 = "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split(" "), MT_L = "EFMAMJJASOND".split("");
 function mtFrec(t){   // «Frecuencia: Cada 6 meses» → {n:6, u:"meses"}
   var q = String(t||"").replace(/^Frecuencia:\s*/i,"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
@@ -1887,13 +1905,35 @@ function mtIni(n){ var w = n.split(/\s+/); return ((w[0]||"").charAt(0)+(w.lengt
 function mtPill(e){ return '<span class="mt-st e'+(MT_EST.indexOf(e)+1)+'">'+esc(e)+'</span>'; }
 function mtChip(t){ var f = mtFrec(t); return '<div class="mt-d" role="img" aria-label="'+esc(String(t||"").replace(/^Frecuencia:\s*/i,""))+'">'+(f ? '<small>cada</small><b>'+f.n+'</b><small>'+f.u+'</small>' : '<b>•</b>')+'</div>'; }
 function mtInp(v){ return '<div class="mt-ir"><input type="text" class="asg mt-ai" value="'+esc(v)+'" maxlength="80" aria-label="Asignado a" placeholder="Nombre"><button type="button" class="mt-del" aria-label="Quitar esta persona" title="Quitar">'+ico("x")+'</button></div>'; }
+/* Mantenimiento: las personas se asignan por mes. Se guarda «02=Ana / Luis | 08=Pedro» (mes=personas).
+   Un texto sin marcas de mes («Ana / Luis», formato anterior) vale para todos los meses de la tarea. */
+function mtMapaDe(raw, patron){
+  var mapa = [], s = String(raw||"").trim(), pt = String(patron||""), k;
+  for(k=0;k<12;k++) mapa.push([]);
+  if(!s) return mapa;
+  if(/^(0[1-9]|1[0-2])\s*=/.test(s)){
+    s.split("|").forEach(function(seg){ var m = /^\s*(0[1-9]|1[0-2])\s*=(.*)$/.exec(seg); if(m && pt.charAt(+m[1]-1)!==".") mapa[+m[1]-1] = mtPers(m[2]); });
+  } else { var ps = mtPers(s); pt.split("").forEach(function(c,i){ if(c!==".") mapa[i] = ps.slice(); }); }
+  return mapa;
+}
+function mtSerie(mapa){ return mapa.map(function(p,k){ return p.length ? (k<9 ? "0" : "")+(k+1)+"="+p.join(" / ") : ""; }).filter(Boolean).join(" | "); }
+function mtLimpia(v){ return String(v||"").replace(/[|=\/]/g," ").replace(/\s+/g," ").trim(); }
+function mtMesesDe(r){ var o = []; r.fecha.split("").forEach(function(c,k){ if(c!==".") o.push(k); }); return o; }
 function mtAsignados(r, ed){
+  var ms = mtMesesDe(r), mapa = mtMapaDe(r.asignado, r.fecha);
+  if(!ms.length) return '<span class="mt-no">Sin meses programados</span>';
   if(ed && r.editable){
-    var ps = mtPers(r.asignado); if(!ps.length) ps = [""];
-    return '<div class="mt-as'+(ps.length>1 ? " multi" : "")+(ps.length>=6 ? " max" : "")+'" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'">'+ps.map(mtInp).join("")+'<button type="button" class="mt-add" aria-label="Añadir otra persona" title="Añadir persona">'+ico("plus")+'</button></div>';
+    return '<div class="mt-mm" data-id="'+esc(r.id)+'" data-o="'+esc(r.asignado)+'" data-f="'+esc(r.fecha)+'">'+
+      (ms.length>1 ? '<button type="button" class="mt-cp">Copiar el primer mes a todos</button>' : '')+
+      ms.map(function(k){
+        var ps = mapa[k].length ? mapa[k] : [""];
+        return '<div class="mt-as'+(ps.length>1 ? " multi" : "")+(ps.length>=6 ? " max" : "")+'" data-m="'+k+'"><div class="mt-ah"><b>'+NMES[k]+'</b><button type="button" class="mt-add" aria-label="Añadir otra persona en '+NMES[k]+'" title="Añadir persona">'+ico("plus")+'</button></div><div class="mt-asl">'+ps.map(mtInp).join("")+'</div></div>';
+      }).join("")+'</div>';
   }
-  var l = mtPers(r.asignado);
-  return l.length ? l.map(function(n){ return '<span class="mt-pc"><i>'+esc(mtIni(n))+'</i><span>'+esc(n)+'</span></span>'; }).join("") : '<span class="mt-no">Sin asignar</span>';
+  return '<div class="mt-pm">'+ms.map(function(k){
+    var l = mapa[k];
+    return '<div class="mt-mr" data-m="'+k+'"><span class="mt-mn">'+MT_M3[k]+'</span><div class="mt-mp">'+(l.length ? l.map(function(n){ return '<span class="mt-pc"><i>'+esc(mtIni(n))+'</i><span>'+esc(n)+'</span></span>'; }).join("") : '<span class="mt-no">Sin asignar</span>')+'</div></div>';
+  }).join("")+'</div>';
 }
 function mtEstadoCol(r, ed){
   if(ed && r.editable) return '<select class="mt-es" data-id="'+esc(r.id)+'" data-o="'+esc(r.detalle)+'" aria-label="Estado">'+MT_EST.map(function(e){ return '<option'+(e===mtEstado(r.detalle) ? " selected" : "")+'>'+e+'</option>'; }).join("")+'</select>';
@@ -1902,7 +1942,7 @@ function mtEstadoCol(r, ed){
 function htmlMant(ed){
   var hoy = (new Date()).getMonth(), cats = agrupar(function(r){ return r.periodo; });
   return '<div class="vm mt-r">'+cabVt("Salón del Reino", "Mantenimiento", "Calendario anual de mantenimiento", "Periodo: "+(prog[0].mes||""))+
-    '<div class="mt-bar-w"><div class="mt-bar" role="group" aria-label="Mes">'+MT_M3.map(function(m,k){ return '<button type="button" class="mt-mb'+(k===hoy ? " hoy" : "")+'" data-m="'+k+'" aria-pressed="false" aria-label="'+NMES[k]+(k===hoy ? " (mes actual)" : "")+'">'+m+'</button>'; }).join("")+'</div>'+
+    '<div class="mt-bar-w"><div class="mt-bar" role="group" aria-label="Mes"><button type="button" class="mt-mb mt-todos" data-m="-1" aria-pressed="false">Todos los meses</button>'+MT_M3.map(function(m,k){ return '<button type="button" class="mt-mb'+(k===hoy ? " hoy" : "")+'" data-m="'+k+'" aria-pressed="false" aria-label="'+NMES[k]+(k===hoy ? " (mes actual)" : "")+'">'+m+'</button>'; }).join("")+'</div>'+
       '<div class="mt-lg"><span><i></i>Se hace ese mes</span><span><i class="h"></i>Mes actual</span></div></div>'+
     '<div class="vm-sem mt-top" data-n="Tareas del mes"><div class="vt-bh vt-c3"><b class="mt-tt"></b><span class="mt-tc"></span></div><div class="mt-tl"></div></div>'+
     cats.map(function(g,n){
@@ -1922,19 +1962,25 @@ function htmlMant(ed){
 function mtMes(raiz, k){
   var hoy = (new Date()).getMonth(), h = "", n = 0;
   [].forEach.call(raiz.querySelectorAll(".mt-mb"), function(b){ var on = +b.dataset.m===k; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  raiz.querySelector(".mt-top").classList.toggle("mt-nomes", k<0);
   [].forEach.call(raiz.querySelectorAll(".mt-f"), function(t){
-    var toca = t.dataset.f.charAt(k)!=="." && t.dataset.f.charAt(k)!=="";
+    var toca = k>=0 && t.dataset.f.charAt(k)!=="." && t.dataset.f.charAt(k)!=="";
     t.classList.toggle("mt-on", toca);
-    [].forEach.call(t.querySelectorAll(".mt-k"), function(c){ c.classList.toggle("sel", +c.dataset.m===k); });
+    [].forEach.call(t.querySelectorAll(".mt-k, .mt-mr"), function(c){ c.classList.toggle("sel", +c.dataset.m===k); });
     if(toca){
-      var ps = mtPers(t.dataset.a);
+      var ps = mtMapaDe(t.dataset.a, t.dataset.f)[k];
       n++; h += '<div class="vm-f mt-g">'+mtChip(t.dataset.q)+'<div class="mt-n"><b>'+esc(t.dataset.n)+'</b><span class="mt-q">'+esc(t.dataset.c)+' · '+esc(t.dataset.q.replace(/^Frecuencia:\s*/,""))+'</span>'+
         '<div class="mt-xs">'+mtPill(t.dataset.e)+(ps.length ? '<span>'+esc(ps.join(", "))+'</span>' : '<span class="mt-no">Sin asignar</span>')+'</div></div></div>';
     }
   });
+  if(k<0) return;   // todos los meses: el cuadro del mes queda oculto
   raiz.querySelector(".mt-tt").textContent = "Tareas de "+NMES[k]+(k===hoy ? " · este mes" : "");
   raiz.querySelector(".mt-tc").textContent = n+(n===1 ? " tarea" : " tareas");
   raiz.querySelector(".mt-tl").innerHTML = h || '<div class="mt-vac">'+ico("inbox")+' No hay tareas programadas en '+NMES[k]+'</div>';
+}
+function mtTopIdx(){   // posiciones de los cuadros «Tareas del mes» en la lista de bloques del filtro
+  var r = []; [].forEach.call(document.querySelectorAll("#sprog .vm-sem, #sprog .uc"), function(b,i){ if(b.classList.contains("mt-top")) r.push(i); });
+  return r;
 }
 function mtIniciar(){
   [].forEach.call(document.querySelectorAll("#sprog .mt-r"), function(r){ mtMes(r, MT.k); });
@@ -1944,12 +1990,22 @@ function mtEstadoAs(box){   // muestra u oculta los botones − y + según cuán
   var n = box.querySelectorAll(".mt-ir").length; box.classList.toggle("multi", n>1); box.classList.toggle("max", n>=6);
 }
 $("sprog").addEventListener("click", function(e){
-  var t = e.target.closest ? e.target.closest(".mt-mb, .mt-add, .mt-del") : null; if(!t) return;
-  if(t.classList.contains("mt-mb")){ MT.k = +t.dataset.m; mtIniciar(); return; }
+  var t = e.target.closest ? e.target.closest(".mt-mb, .mt-add, .mt-del, .mt-cp") : null; if(!t) return;
+  if(t.classList.contains("mt-mb")){
+    var m = +t.dataset.m; MT.k = m===MT.k ? -1 : m; mtIniciar();   // tocar de nuevo el mes elegido lo quita
+    if(MT.k<0) mtTopIdx().forEach(function(i){ var q = FS.sel.indexOf(i); if(q>=0) FS.sel.splice(q,1); });
+    fsAplicar(); return;
+  }
+  if(t.classList.contains("mt-cp")){   // copia las personas del primer mes de la tarea a todos sus meses
+    var cajas = t.parentNode.querySelectorAll(".mt-as");
+    var ps = [].map.call(cajas[0].querySelectorAll("input.mt-ai"), function(i){ return mtLimpia(i.value); }).filter(Boolean);
+    [].forEach.call(cajas, function(c){ c.querySelector(".mt-asl").innerHTML = (ps.length ? ps : [""]).map(mtInp).join(""); mtEstadoAs(c); });
+    return;
+  }
   var box = t.closest(".mt-as"); if(!box) return;
   if(t.classList.contains("mt-add")){
     if(box.querySelectorAll(".mt-ir").length>=6) return;
-    var d = document.createElement("div"); d.innerHTML = mtInp(""); t.parentNode.insertBefore(d.firstChild, t);
+    var d = document.createElement("div"); d.innerHTML = mtInp(""); box.querySelector(".mt-asl").appendChild(d.firstChild);
     mtEstadoAs(box); var li = box.querySelectorAll("input.mt-ai"); li[li.length-1].focus();
   } else {
     var f = t.closest(".mt-ir"); if(box.querySelectorAll(".mt-ir").length>1) f.parentNode.removeChild(f);
@@ -2038,7 +2094,7 @@ function cargarProg(){
     .then(function(j){ if(j.cambios && sec===secActual){ cargarArch(sec); cargarFilas(sec); } })
     .catch(function(e){ console.error(e); });
 }
-$("bedit").addEventListener("click", function(){ tomar(function(){ $("edaviso").textContent = secActual==="Grupos de servicio" ? "Puedes cambiar los nombres de los miembros y marcar sus etiquetas (SG, AG, ANC, SM, PR, PAI, PA, PE)." : secActual==="Reunión de Fin de Semana" ? "Puedes cambiar los nombres, el tema, la congregación y el número de canción." : secActual==="Tareas de Mantenimiento" ? "Puedes asignar una o varias personas a cada tarea (botón +) y cambiar su estado." : "Solo puedes cambiar los nombres de las personas asignadas."; $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); }); });
+$("bedit").addEventListener("click", function(){ tomar(function(){ $("edaviso").textContent = secActual==="Grupos de servicio" ? "Puedes cambiar los nombres de los miembros y marcar sus etiquetas (SG, AG, ANC, SM, PR, PAI, PA, PE)." : secActual==="Reunión de Fin de Semana" ? "Puedes cambiar los nombres, el tema, la congregación y el número de canción." : secActual==="Tareas de Mantenimiento" ? "Puedes asignar una o varias personas a cada mes de cada tarea (botón +) y cambiar su estado." : "Solo puedes cambiar los nombres de las personas asignadas."; $("bedit").classList.add("hide"); $("edbar").classList.remove("hide"); $("edmsg").classList.add("hide"); pintarProg(true); }); });
 $("bcan").addEventListener("click", function(){ salirEdicion(); pintarProg(false); });
 $("sprog").addEventListener("click", function(e){
   var t = e.target.closest ? e.target.closest(".etq-t") : null; if(!t) return;
@@ -2050,11 +2106,15 @@ $("bgua").addEventListener("click", function(){
   function fila(id){ if(!mapa[id]){ mapa[id] = {id:id}; orden.push(id); } return mapa[id]; }
   [].forEach.call(document.querySelectorAll("#sprog input.asg:not(.mt-ai)"), function(i){ if(i.value.trim() !== i.dataset.o){ var c = fila(i.dataset.id); c.asignado = i.value; c.antes = i.dataset.o; } });
   var malCan = false;
-  [].forEach.call(document.querySelectorAll("#sprog .mt-as"), function(b){   // Mantenimiento: varias personas por tarea, separadas con « / »
-    var v = [].map.call(b.querySelectorAll("input.mt-ai"), function(i){ return i.value.replace(/\s*\/\s*/g," ").replace(/\s+/g," ").trim(); }).filter(Boolean).join(" / ");
-    if(v === b.dataset.o) return;
-    if(v.length > 240) malCan = "largo";
-    var c = fila(b.dataset.id); c.asignado = v; c.antes = b.dataset.o;
+  [].forEach.call(document.querySelectorAll("#sprog .mt-mm"), function(w){   // Mantenimiento: personas por mes
+    var mapa = mtMapaDe("", ""), k;
+    [].forEach.call(w.querySelectorAll(".mt-as"), function(b){
+      mapa[+b.dataset.m] = [].map.call(b.querySelectorAll("input.mt-ai"), function(i){ return mtLimpia(i.value); }).filter(Boolean);
+    });
+    var v = mtSerie(mapa);
+    if(v === mtSerie(mtMapaDe(w.dataset.o, w.dataset.f))) return;   // sin cambios reales (también cuando solo cambia el formato anterior)
+    if(v.length > 700) malCan = "largo";
+    var c = fila(w.dataset.id); c.asignado = v; c.antes = w.dataset.o;
   });
   [].forEach.call(document.querySelectorAll("#sprog select.mt-es"), function(x){
     if(x.value !== mtEstado(x.dataset.o)){ var c = fila(x.dataset.id); c.detalle = "Estado: "+x.value; c.antesDet = x.dataset.o; }
