@@ -1,6 +1,6 @@
 var CONFIG = {
-  appNombre: "April",
-  lema: "Administración de archivos",
+  appNombre: "Adsiz",
+  lema: "Tablero virtual de anuncios",
   congregacion: "Razuri",
   telAdmin: "946933127",
   apiUrl: "https://script.google.com/macros/s/AKfycbzga476qJDWdXBoc-JHOFajT4M242qJXJQTD68qQHzK0A0BP_91Jb3uVxynMbwLKQX2yw/exec",
