@@ -251,7 +251,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .mt-no{color:#94a3b8;font-size:.8rem;font-style:italic}
 .mt-st{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:.74rem;font-weight:800;white-space:nowrap}
 .mt-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.mt-st.e1{background:#e0f2fe;color:#075985}.mt-st.e2{background:#fef3c7;color:#92400e}.mt-st.e3{background:#dcfce7;color:#166534}
+.mt-st.e1{background:#e0f2fe;color:#075985}.mt-st.e2{background:#fef3c7;color:#92400e}.mt-st.e3{background:#dcfce7;color:#166534}.mt-st.e4{background:#fee2e2;color:#991b1b}
 .mt-xs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:.78rem;color:#475569}
 .mt-ir{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mt-ir input{flex:1;min-width:0}
 .mt-del,.mt-add{flex:none;width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
@@ -1867,7 +1867,7 @@ function htmlGrupos(ed){
   return '<div class="vm">'+cabVt(gs.length+(gs.length===1 ? " grupo" : " grupos")+" · "+prog.length+" miembros", "Grupos de servicio", (nombreCong && nombreCong.charAt(0)!=="[" ? "Congregación "+nombreCong : "Grupos de servicio"), "Grupos de servicio · "+(prog[0].mes||""))+ley+
     gs.map(function(g,n){
       return '<div class="vm-sem" data-n="'+esc(g.k.slice(0,24))+'"><div class="vt-bh vt-c'+(n%2 ? 2 : 0)+'">'+esc(g.k)+'<span>'+g.f.length+(g.f.length===1 ? ' miembro' : ' miembros')+'</span></div>'+
-        '<div class="vm-f vm-col vt-r" style="'+gt+'"><div class="vt-num">#</div><div>Miembros</div>'+(ed ? '' : '<div>Cargo / Servicio</div>')+'</div>'+
+        '<div class="vm-f vm-col vt-r" style="'+gt+'"><div class="vt-num">#</div><div>Miembros</div>'+(ed ? '' : '<div>Asignación</div>')+'</div>'+
         g.f.map(function(r,i){
           var tg = etqFila(r), chips = tg.map(etqChip).join(""), edit = ed && r.editable;
           var nom = edit ? celdaAsg(r, ed) : '<b>'+esc(r.asignado||"—")+'</b>';
@@ -1936,7 +1936,7 @@ function mtFrec(t){   // «Frecuencia: Cada 6 meses» → {n:6, u:"meses"}
   if(m) return {n:+m[1], u:/^ano/.test(m[2]) ? (+m[1]===1 ? "año" : "años") : (+m[1]===1 ? "mes" : "meses")};
   return null;
 }
-var MT_EST = ["En curso","En pausa","Completo"];
+var MT_EST = ["En curso","En pausa","Completo","Anulado"];
 function mtBase(d){ return String(d||"").replace(/\s*·\s*Estado:.*$/,""); }   // «Frecuencia: Anual · Estado: En pausa» → «Frecuencia: Anual»
 function mtEstado(d){ var m = /·\s*Estado:\s*(.+)$/.exec(String(d||"")), e = m ? m[1].trim() : ""; return MT_EST.indexOf(e)>=0 ? e : "En curso"; }
 function mtPers(a){ return String(a||"").split(" / ").map(function(x){ return x.trim(); }).filter(Boolean); }
@@ -2295,7 +2295,7 @@ function pintarPro(j){
   var box = $("lpro");
   ["lusu","lbaj"].forEach(function(i){ $(i).classList.toggle("pro", modoPro); });
   if(!modoPro){ box.innerHTML = '<button class="sec" data-p="ini" style="width:100%;margin-bottom:10px">'+ico("shp")+' Limpieza por Protección</button>'; return; }
-  box.innerHTML = '<div class="aviso"><b>Limpieza por Protección</b><div class="sub">Marca los usuarios cuyos datos quieres eliminar.</div><div class="fila"><button class="sec" data-p="todos">Seleccionar todos</button><button class="danger" data-p="del">Eliminar seleccionados</button><button class="sec" data-p="no">Cancelar</button></div><div id="pmsg"></div></div>';
+  box.innerHTML = '<div class="aviso"><b>Limpieza por Protección</b><div class="sub">Marca los usuarios cuyos datos quieres eliminar. También se quitará su nombre de las asignaciones de los programas y del registro de modificaciones.</div><div class="fila"><button class="sec" data-p="todos">Seleccionar todos</button><button class="danger" data-p="del">Eliminar seleccionados</button><button class="sec" data-p="no">Cancelar</button></div><div id="pmsg"></div></div>';
   var el = {}; j.usuarios.concat(j.bajas||[]).forEach(function(u){ el[u.id] = elegible(u, j); });
   ["lusu","lbaj"].forEach(function(i){ [].forEach.call($(i).querySelectorAll(".uc"), function(c){
     if(el[c.dataset.id]) c.querySelector(".uh").insertAdjacentHTML("afterbegin", '<input type="checkbox" class="pchk">');
