@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "April",
- "short_name": "April",
- "description": "Administración de archivos de la congregación",
+ "name": "Adsiz",
+ "short_name": "Adsiz",
+ "description": "Tablero virtual de anuncios de la congregación",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
