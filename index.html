@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adsiz</title>
+<title>Anon</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#14110d">
@@ -451,6 +451,8 @@ body.oro button:not(:disabled):active{box-shadow:0 0 0 3px rgba(227,174,60,.4)}
 <div id="sarch"></div>
 <button id="bs89" class="sec hide" style="width:100%;margin-top:12px">Generar S-89</button>
 <div id="s89sel" class="aviso hide"></div>
+<button id="bs89pdf" class="sec hide" style="width:100%;margin-top:8px">Generar S-89 en PDF (4 por hoja)</button>
+<div id="s89psel" class="aviso hide"></div>
 <div id="filtro" style="margin-top:12px"></div>
 <div id="sprog" style="margin-top:12px"></div>
 <div id="scom" class="hide">
@@ -827,20 +829,21 @@ function abrirPerfil(){
 }
 
 /* ---------- Sección y comentarios ---------- */
-function cerrarS89(){ var b = $("s89sel"); b.classList.add("hide"); b.innerHTML = ""; }
+function cerrarS89(){ ["s89sel","s89psel"].forEach(function(i){ var b = $(i); b.classList.add("hide"); b.innerHTML = ""; }); }
 function abrirSeccion(n){
   secActual = n; MT.k = -1;
   $("stit").textContent = n;
   $("sacc").textContent = "Tu acceso: " + perfil.acceso;
   $("sedit").classList.toggle("hide", perfil.acceso!=="Editor"); salirEdicion();
-  $("bs89").classList.toggle("hide", !(n==="Vida y Ministerio Cristianos" && perfil.acceso==="Editor" && (perfil.rol==="Anciano" || perfil.esAdmin)));
+  var vS89 = !(n==="Vida y Ministerio Cristianos" && perfil.acceso==="Editor" && (perfil.rol==="Anciano" || perfil.esAdmin));
+  $("bs89").classList.toggle("hide", vS89); $("bs89pdf").classList.toggle("hide", vS89);
   cerrarS89();
   $("scom").classList.toggle("hide", perfil.acceso!=="Lector y Comentarios");
   $("bgem").classList.toggle("hide", perfil.adm!=="Propietario" || perfil.acceso!=="Editor"); $("gem").classList.add("hide");
   ["fcom","cerr","cok"].forEach(function(i){ $(i).classList.add("hide"); });
   $("tcom").value = "";
   $("doc").classList.toggle("hide", n!==SEC_DOC);
-  if(n===SEC_DOC){ $("sedit").classList.add("hide"); $("bgem").classList.add("hide"); $("bs89").classList.add("hide"); $("sarch").innerHTML = ""; $("filtro").innerHTML = ""; $("sprog").innerHTML = ""; abrirDoc(); } else cargarProg();
+  if(n===SEC_DOC){ $("sedit").classList.add("hide"); $("bgem").classList.add("hide"); $("bs89").classList.add("hide"); $("bs89pdf").classList.add("hide"); $("sarch").innerHTML = ""; $("filtro").innerHTML = ""; $("sprog").innerHTML = ""; abrirDoc(); } else cargarProg();
   ver("seccion");
 }
 var prog = [];
@@ -1294,6 +1297,7 @@ function generarS89(lista, btn){
 $("bs89").addEventListener("click", function(){
   var box = $("s89sel");
   if(!box.classList.contains("hide")){ box.classList.add("hide"); return; }
+  $("s89psel").classList.add("hide"); $("s89psel").innerHTML = "";
   var lista = asignacionesS89();
   if(!lista.length){ alert("No hay asignaciones estudiantiles con nombre en este programa."); return; }
   var sem = semanasS89(lista);
@@ -1312,6 +1316,94 @@ $("bs89").addEventListener("click", function(){
     if(!sel.length) return;
     generarS89(sel, this);
   });
+});
+/* ---------- S-89 en PDF: 4 formularios por hoja, a elegir entre las asignaciones de la semana ---------- */
+var PDFLIB_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+/* Desplazamiento (puntos) de cada formulario de la hoja respecto al de arriba a la izquierda: izq-sup, der-sup, izq-inf, der-inf */
+var QUAD89 = [[0,0],[259.5,0],[0,318],[259.5,318]];
+function cargarPdfLib(cb){
+  if(window.PDFLib) return cb();
+  var s = document.createElement("script"); s.src = PDFLIB_URL;
+  s.onload = function(){ cb(); };
+  s.onerror = function(){ cb(new Error("No se pudo cargar el generador de PDF. Revisa tu conexión.")); };
+  document.head.appendChild(s);
+}
+/* paginas = [[asig, asig, asig, asig], …] (hasta 4 por hoja). Devuelve los bytes del PDF. */
+async function construirPdfS89(PL, plantilla, paginas){
+  var tpl = await PL.PDFDocument.load(plantilla), out = await PL.PDFDocument.create();
+  var fN = await out.embedFont(PL.StandardFonts.Helvetica), fB = await out.embedFont(PL.StandardFonts.HelveticaBold);
+  var ok = {}; fN.getCharacterSet().forEach(function(c){ ok[c] = 1; });
+  var azul = PL.rgb(10/255, 101/255, 181/255), negro = PL.rgb(0, 0, 0);
+  for(var p = 0; p < paginas.length; p++){
+    var cp = await out.copyPages(tpl, [0]), pg = out.addPage(cp[0]), H = pg.getHeight();
+    paginas[p].forEach(function(a, i){
+      var dx = QUAD89[i][0], dy = QUAD89[i][1];
+      G89.campos.forEach(function(c){
+        var t = Array.from(String(a[c[0]]||"")).filter(function(ch){ return ok[ch.codePointAt(0)]; }).join("").trim(); if(!t) return;
+        var sz = 10; while(sz > 6 && fN.widthOfTextAtSize(t, sz) > G89.ancho) sz -= 0.5;
+        pg.drawText(t, {x:G89.cx + dx - fN.widthOfTextAtSize(t, sz)/2, y:H - (c[1] + dy), size:sz, font:fN, color:azul});
+      });
+      pg.drawText("X", {x:68.4 + dx, y:H - (207.2 + dy), size:7, font:fB, color:negro});   // casilla «Sala principal»
+    });
+  }
+  return out.save();
+}
+function generarPdfS89(paginas, nombre, btn){
+  var txt = btn.textContent; btn.disabled = true; btn.textContent = "Generando…";
+  var fin = function(){ btn.disabled = false; btn.textContent = txt; };
+  cargarPdfLib(function(err){
+    if(err){ alert(err.message); return fin(); }
+    construirPdfS89(window.PDFLib, Uint8Array.from(atob(S89), function(c){ return c.charCodeAt(0); }), paginas)
+      .then(function(bytes){ return new File([bytes], nombre, {type:"application/pdf"}); })
+      .then(function(f){ return entregarS89([f]); })
+      .then(fin, function(e){ console.error(e); alert("No se pudo generar el PDF del S-89."); fin(); });
+  });
+}
+$("bs89pdf").addEventListener("click", function(){
+  var box = $("s89psel");
+  if(!box.classList.contains("hide")){ box.classList.add("hide"); return; }
+  var lista = asignacionesS89();
+  if(!lista.length){ alert("No hay asignaciones estudiantiles con nombre en este programa."); return; }
+  $("s89sel").classList.add("hide"); $("s89sel").innerHTML = "";
+  var sem = semanasS89(lista), elegido = {}, vis = [];   // elegido: índice en «lista» → true (se conserva al cambiar de semana)
+  lista.forEach(function(a, i){ if(a.periodo===sem[0].periodo && Object.keys(elegido).length < 4) elegido[i] = true; });
+  box.innerHTML = '<b>S-89 en PDF · 4 formularios por hoja</b>'
+    + '<div class="sub" style="margin-top:4px">Puedes mezclar asignaciones de varias semanas: lo que marques se conserva al cambiar de semana.</div>'
+    + '<label style="margin:10px 0 0">Ver</label><select id="s89psem"><option value="-1">Todas las semanas</option>'+sem.map(function(w,i){ return '<option value="'+i+'">'+esc(w.periodo)+' ('+w.n+' asig.)</option>'; }).join("")+'</select>'
+    + '<div id="s89plst"></div><div class="sub" id="s89pres" style="margin-top:8px"></div>'
+    + '<div class="fila"><button type="button" id="s89pall" class="sec">Marcar las que se ven</button><button type="button" id="s89pnone" class="sec">Quitar todo</button></div>'
+    + '<button type="button" id="s89pgo" class="pri" style="width:100%;margin-top:10px" disabled>Descargar PDF</button>';
+  $("s89psem").value = "0"; box.classList.remove("hide");
+  function indices(){ return Object.keys(elegido).map(Number).sort(function(x,y){ return x-y; }); }
+  function refrescar(){
+    var ix = indices(), n = ix.length, hojas = Math.ceil(n/4), ws = {}; ix.forEach(function(i){ ws[lista[i].periodo] = 1; }); var nw = Object.keys(ws).length;
+    $("s89pgo").disabled = !n;
+    $("s89pgo").textContent = n ? "Descargar PDF ("+n+(n===1?" asignación":" asignaciones")+")" : "Descargar PDF";
+    $("s89pres").textContent = !n ? "Marca las asignaciones que irán en la hoja." : n+(n===1?" marcada":" marcadas")+(nw>1 ? " de "+nw+" semanas" : "")+" · "+hojas+(hojas===1?" hoja":" hojas")+(n>4 ? " (caben 4 por hoja)" : "");
+  }
+  function pintar(){
+    var v = +$("s89psem").value, html = "", ult = null; vis = [];
+    lista.forEach(function(a, i){
+      if(v>=0 && a.periodo!==sem[v].periodo) return;
+      vis.push(i);
+      if(v<0 && a.periodo!==ult){ html += '<div style="margin:12px 0 0;font-weight:700;color:var(--ac)">'+esc(a.periodo)+'</div>'; ult = a.periodo; }
+      html += '<label style="display:flex;align-items:flex-start;gap:10px;margin:8px 0 0;color:var(--tx);font-size:.95rem"><input type="checkbox" class="s89pc" value="'+i+'"'+(elegido[i] ? ' checked' : '')+' style="width:auto;margin:4px 0 0">'
+        + '<span style="flex:1"><b>'+esc(a.num)+'.</b> '+esc(a.tipo)+'<br><span style="color:var(--mu);font-size:.85rem">'+esc(a.nombre)+(a.ayudante ? ' · ayudante: '+esc(a.ayudante) : '')+'</span></span></label>';
+    });
+    $("s89plst").innerHTML = html;
+    [].forEach.call(box.querySelectorAll(".s89pc"), function(c){ c.addEventListener("change", function(){ if(c.checked) elegido[+c.value] = true; else delete elegido[+c.value]; refrescar(); }); });
+    refrescar();
+  }
+  $("s89psem").addEventListener("change", pintar);
+  $("s89pall").addEventListener("click", function(){ vis.forEach(function(i){ elegido[i] = true; }); pintar(); });
+  $("s89pnone").addEventListener("click", function(){ elegido = {}; pintar(); });
+  $("s89pgo").addEventListener("click", function(){
+    var sel = indices().map(function(i){ return lista[i]; }); if(!sel.length) return;
+    var pags = []; for(var i = 0; i < sel.length; i += 4) pags.push(sel.slice(i, i+4));
+    var unaSemana = sel.every(function(a){ return a.periodo===sel[0].periodo; });
+    generarPdfS89(pags, ("S-89 "+(unaSemana ? sel[0].periodo : "varias semanas")+".pdf").replace(/[\\\/:*?"<>|]/g,"-"), this);
+  });
+  pintar();
 });
 /* ---------- Lectores generados con IA (Gemini) ---------- */
 /* La IA devuelve una definición JSON; este motor la interpreta. Nunca se ejecuta código que venga de la IA. */
