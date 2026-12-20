@@ -1250,12 +1250,12 @@ function dibujarS89(ctx, a){
   var Z = G89.Z;
   ctx.fillStyle = G89.azul; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   G89.campos.forEach(function(c){
-    var t = String(a[c[0]]||""), sz = 10; if(!t) return;
+    var t = String(a[c[0]]||""), sz = 11; if(!t) return;
     do { ctx.font = (sz*Z)+"px Calibri, Carlito, 'Segoe UI', Arial, Helvetica, sans-serif"; sz -= 0.5; } while(sz>6 && ctx.measureText(t).width > G89.ancho*Z);
     ctx.fillText(t, (G89.cx-G89.x0)*Z, (c[1]-G89.y0)*Z);
   });
-  ctx.fillStyle = "#000"; ctx.textAlign = "left"; ctx.font = "bold "+(7*Z)+"px Arial, Helvetica, sans-serif";
-  ctx.fillText("X", (68.4-G89.x0)*Z, (207.2-G89.y0)*Z);   // casilla «Sala principal»
+  ctx.fillStyle = G89.azul; ctx.textAlign = "center"; ctx.font = "bold "+(9*Z)+"px Arial, Helvetica, sans-serif";
+  ctx.fillText("X", (70.6-G89.x0)*Z, (208.1-G89.y0)*Z);   // casilla «Sala principal»: X azul de 9 pt centrada
 }
 function nombreS89(a){ return ("S-89 "+a.nombre+" "+a.fecha+" n"+a.num+".jpg").replace(/[\\\/:*?"<>|]/g,"-"); }
 function descargarS89(files){
@@ -1335,17 +1335,17 @@ async function construirPdfS89(PL, plantilla, paginas){
   var tpl = await PL.PDFDocument.load(plantilla), out = await PL.PDFDocument.create();
   var fN = await out.embedFont(PL.StandardFonts.Helvetica), fB = await out.embedFont(PL.StandardFonts.HelveticaBold);
   var ok = {}; fN.getCharacterSet().forEach(function(c){ ok[c] = 1; });
-  var azul = PL.rgb(10/255, 101/255, 181/255), negro = PL.rgb(0, 0, 0);
+  var azul = PL.rgb(10/255, 101/255, 181/255);
   for(var p = 0; p < paginas.length; p++){
     var cp = await out.copyPages(tpl, [0]), pg = out.addPage(cp[0]), H = pg.getHeight();
     paginas[p].forEach(function(a, i){
       var dx = QUAD89[i][0], dy = QUAD89[i][1];
       G89.campos.forEach(function(c){
         var t = Array.from(String(a[c[0]]||"")).filter(function(ch){ return ok[ch.codePointAt(0)]; }).join("").trim(); if(!t) return;
-        var sz = 10; while(sz > 6 && fN.widthOfTextAtSize(t, sz) > G89.ancho) sz -= 0.5;
+        var sz = 11; while(sz > 6 && fN.widthOfTextAtSize(t, sz) > G89.ancho) sz -= 0.5;
         pg.drawText(t, {x:G89.cx + dx - fN.widthOfTextAtSize(t, sz)/2, y:H - (c[1] + dy), size:sz, font:fN, color:azul});
       });
-      pg.drawText("X", {x:68.4 + dx, y:H - (207.2 + dy), size:7, font:fB, color:negro});   // casilla «Sala principal»
+      pg.drawText("X", {x:70.6 + dx - fB.widthOfTextAtSize("X", 9)/2, y:H - (208.1 + dy), size:9, font:fB, color:azul});   // casilla «Sala principal»: X azul de 9 pt centrada
     });
   }
   return out.save();
